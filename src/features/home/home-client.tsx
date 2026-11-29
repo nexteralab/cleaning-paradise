@@ -9,6 +9,7 @@ import SuccessModal from "@/components/SuccessModal";
 import SmsConsent from "@/components/SmsConsent";
 import Reveal from "@/components/Reveal";
 import BgVideo from "@/components/BgVideo";
+import { trackLead } from "@/lib/analytics";
 
 /* ============ HERO: full-screen video card + booking form ============ */
 
@@ -99,6 +100,7 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 							body: JSON.stringify(payload),
 						});
 						if (!res.ok) throw new Error();
+						trackLead("home-hero");
 						setSent(true);
 						form.reset();
 					} catch {

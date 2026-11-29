@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import SuccessModal from "@/components/SuccessModal";
 import SmsConsent from "@/components/SmsConsent";
+import { trackLead } from "@/lib/analytics";
 
 const inputClass =
 	"w-full rounded-xl border-[1.5px] border-ink-200 bg-ink-50 px-3.5 py-3 text-sm text-ink-900 outline-none transition-colors duration-200 focus:border-pink-500 focus:bg-white";
@@ -86,6 +87,7 @@ export default function ContactForm() {
 					});
 					setSubmitting(false);
 					if (res.ok) {
+						trackLead("contact");
 						setSubmitted(true);
 						form.reset();
 						setSelectedServices([]);

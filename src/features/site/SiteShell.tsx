@@ -13,10 +13,10 @@ import type { Business } from "@/lib/content";
 export const siteScripts = (business: Business) => [
 	{ src: "https://www.googletagmanager.com/gtag/js?id=G-K92THXSRRF", async: true },
 	{
-		children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-K92THXSRRF');`,
+		children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-K92THXSRRF');` +
+			// Un listener para todos los tel: (navbar, footer, CMS…). Mide intención, no llamadas completadas.
+			`document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a)gtag('event','phone_click',{link_url:a.href})});`,
 	},
-	{ children: `window.traks=window.traks||function(){(window.traks.q=window.traks.q||[]).push(arguments)}` },
-	{ src: "https://traks-collect.nexteralab.workers.dev/t.js", defer: true, "data-site": "pb_live_qai23u1emmk2q32annfx6aue" },
 	{
 		children: `!function(w,d,s,u){var t=d.createElement(s);t.async=1;t.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(t,f);}(window,document,'script','https://cdn.overtracking.com/t/t4aa8d646ec84c656/');`,
 	},

@@ -6,6 +6,7 @@ import type { SiteFaq } from "@/server/content";
 import { RichText } from "@/components/RichText";
 import SuccessModal from "@/components/SuccessModal";
 import SmsConsent from "@/components/SmsConsent";
+import { trackLead } from "@/lib/analytics";
 
 /* ─── Before / After slider (hero) ─── */
 
@@ -172,6 +173,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 							body: JSON.stringify(payload),
 						});
 						if (!res.ok) throw new Error();
+						trackLead("service-quote");
 						form.reset();
 						setFreq("Weekly");
 						setSent(true);

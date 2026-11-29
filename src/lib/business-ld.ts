@@ -1,7 +1,7 @@
 import type { Business } from "@/lib/content";
 import { BUSINESS_ID, FOUNDER_ID, SITE, WEBSITE_ID } from "@/lib/schema";
 
-// @graph sitewide (WebSite + HouseCleaningService + Person) a partir de los datos del
+// @graph sitewide (WebSite + LocalBusiness + Person) a partir de los datos del
 // negocio que se editan en CMS › Business info. Sin aggregateRating: Google ignora
 // los ratings propios en LocalBusiness. Con DEFAULT_BUSINESS sale igual que antes.
 export function businessJsonLd(b: Business, cities: string[]) {
@@ -10,7 +10,7 @@ export function businessJsonLd(b: Business, cities: string[]) {
 		"@graph": [
 			{ "@type": "WebSite", "@id": WEBSITE_ID, url: SITE, name: "Cleaning Paradise", publisher: { "@id": BUSINESS_ID }, inLanguage: "en-US" },
 			{
-				"@type": "HouseCleaningService",
+				"@type": "LocalBusiness",
 				"@id": BUSINESS_ID,
 				name: b.name,
 				alternateName: "Cleaning Paradise",

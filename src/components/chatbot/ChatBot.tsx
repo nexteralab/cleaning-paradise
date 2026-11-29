@@ -12,6 +12,7 @@ import {
 	steps,
 } from "./chatFlow";
 import { getLead, resetLead, setLead, type Lead } from "./leadStore";
+import { trackLead } from "@/lib/analytics";
 
 type Msg = { id: number; from: "bot" | "user"; text: string };
 
@@ -42,6 +43,7 @@ async function submitLead(lead: Lead): Promise<boolean> {
 				source: "chatbot",
 			}),
 		});
+		if (res.ok) trackLead("chatbot");
 		return res.ok;
 	} catch {
 		return false;
