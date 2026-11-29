@@ -1,8 +1,6 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { Bot, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import {
 	acks,
@@ -54,7 +52,7 @@ async function submitLead(lead: Lead): Promise<boolean> {
 // fields conversationally, validates each answer, and persists to the lead
 // store. Floats bottom-right (opposite the MusicPlayer).
 export default function ChatBot() {
-	const pathname = usePathname();
+	const pathname = useLocation({ select: (l) => l.pathname });
 	const [open, setOpen] = useState(false);
 	const [messages, setMessages] = useState<Msg[]>([]);
 	const [stepIndex, setStepIndex] = useState(-1); // -1 = intro not run yet
@@ -328,7 +326,7 @@ const SITE_URL = /(cleaningparadisellc\.com\/[^\s·]+)/;
 function Linkified({ text }: { text: string }) {
 	return text.split(SITE_URL).map((part, i) =>
 		i % 2 ? (
-			<Link key={i} href={part.slice(part.indexOf("/"))} target="_blank" rel="noopener noreferrer" className="font-medium text-pink-600 underline">
+			<Link key={i} to={part.slice(part.indexOf("/"))} target="_blank" rel="noopener noreferrer" className="font-medium text-pink-600 underline">
 				{part}
 			</Link>
 		) : (

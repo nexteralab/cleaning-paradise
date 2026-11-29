@@ -1,5 +1,3 @@
-"use client";
-
 import { motion } from "motion/react";
 
 // Scroll-reveal using `motion`: fades, slides up and un-blurs children as they

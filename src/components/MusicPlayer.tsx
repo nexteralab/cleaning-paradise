@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { useLocation } from "@tanstack/react-router";
 import { Pause, Play } from "lucide-react";
 
 const COOKIE = "cp_music";
@@ -19,7 +17,7 @@ function getCookie() {
 // Floating, unobtrusive music toggle. Lives in the root layout so playback
 // survives client-side navigation. State (playing/paused) persists in a cookie.
 export default function MusicPlayer() {
-	const pathname = usePathname();
+	const pathname = useLocation({ select: (l) => l.pathname });
 	const ref = useRef<HTMLAudioElement>(null);
 	const [playing, setPlaying] = useState(false);
 

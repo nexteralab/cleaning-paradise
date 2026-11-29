@@ -9,29 +9,18 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "cleaning-paradise",
-	"main": ".open-next/worker.js",
+	// Entry propio en vez de "@tanstack/react-start/server-entry" (ver src/server.ts).
+	// Los assets de public/ y del build los sirve @cloudflare/vite-plugin.
+	"main": "./src/server.ts",
 	"compatibility_date": "2026-07-04",
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
-	"assets": {
-		"binding": "ASSETS",
-		"directory": ".open-next/assets"
-	},
+	// Optimiza las imágenes del blog (ver blog-img).
 	"images": {
-		// Enable image optimization
-		// see https://opennext.js.org/cloudflare/howtos/image
 		"binding": "IMAGES"
 	},
-	"services": [
-		{
-			// Self-reference service binding, the service name must match the worker name
-			// see https://opennext.js.org/cloudflare/caching
-			"binding": "WORKER_SELF_REFERENCE",
-			"service": "cleaning-paradise"
-		}
-	],
 	// Base de datos — wrangler d1 migrations apply cleaning-db --local|--remote
 	"d1_databases": [
 		{
@@ -60,9 +49,12 @@
 	],
 	// Valores públicos de runtime. `wrangler deploy` reemplaza los vars del
 	// dashboard con estos, así que este archivo es la fuente de verdad.
-	// Los secretos (AUTH_SECRET, RESEND_API_KEY) van como Secrets del Worker:
+	// Los secretos (AUTH_SECRET, RESEND_API_KEY, ADMIN_TOKEN) van como Secrets del Worker:
 	// se ponen una vez y sobreviven cada deploy.
 	"vars": {
+		// Origen público: baseURL de Better Auth, links de invitación y CORS/CSRF de /api.
+		// En local lo pisa APP_URL de .dev.vars.
+		"APP_URL": "https://cleaningparadisellc.com",
 		"EMAIL_FROM": "Cleaning Paradise <noreply@thenexteralab.com>",
 		"LEAD_NOTIFY_TO": "hello@cleaningparadisellc.com"
 	},

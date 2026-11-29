@@ -1,0 +1,46 @@
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import MusicPlayer from "@/components/MusicPlayer";
+import ChatBot from "@/components/chatbot/ChatBot";
+import { locations } from "@/features/locations/locations-data";
+import { businessJsonLd } from "@/lib/business-ld";
+import type { Business } from "@/lib/content";
+
+// Analytics solo en el sitio público: el admin no debe contar como tráfico.
+// ponytail: scripts crudos en <head> (no inyectados en cliente) para que el
+// verificador de GA4, que no ejecuta JS, los vea.
+/** Analytics + JSON-LD del negocio (CMS › Business info). */
+export const siteScripts = (business: Business) => [
+	{ src: "https://www.googletagmanager.com/gtag/js?id=G-K92THXSRRF", async: true },
+	{
+		children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-K92THXSRRF');`,
+	},
+	{ children: `window.traks=window.traks||function(){(window.traks.q=window.traks.q||[]).push(arguments)}` },
+	{ src: "https://traks-collect.nexteralab.workers.dev/t.js", defer: true, "data-site": "pb_live_qai23u1emmk2q32annfx6aue" },
+	{
+		children: `!function(w,d,s,u){var t=d.createElement(s);t.async=1;t.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(t,f);}(window,document,'script','https://cdn.overtracking.com/t/t4aa8d646ec84c656/');`,
+	},
+	{
+		type: "application/ld+json",
+		children: JSON.stringify(businessJsonLd(business, Object.values(locations).map((l) => l.name))).replace(/</g, "\\u003c"),
+	},
+];
+
+/** Chrome del sitio público. Lo usan el layout _site y la 404 global del root. */
+export function SiteShell({ children }: { children: React.ReactNode }) {
+	return (
+		<>
+			<a
+				href="#main"
+				className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-lg focus:bg-ink-900 focus:px-4 focus:py-2 focus:text-white"
+			>
+				Skip to content
+			</a>
+			<Navbar />
+			<main id="main">{children}</main>
+			<Footer />
+			<MusicPlayer />
+			<ChatBot />
+		</>
+	);
+}

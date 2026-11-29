@@ -1,6 +1,6 @@
 // JSON-LD compartido. El nodo del negocio se define UNA vez en el layout raíz;
 // las páginas solo lo referencian con { "@id": BUSINESS_ID }, nunca lo duplican.
-export const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cleaningparadisellc.com";
+export const SITE = import.meta.env.VITE_SITE_URL ?? "https://cleaningparadisellc.com";
 export const BUSINESS_ID = `${SITE}/#business`;
 export const WEBSITE_ID = `${SITE}/#website`;
 export const FOUNDER_ID = `${SITE}/#founder`;

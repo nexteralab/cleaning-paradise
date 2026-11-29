@@ -8,7 +8,7 @@ import type { Lead } from "./types";
 
 export type { Lead, LeadSource } from "./types";
 
-export async function sendLeadEmails(env: CloudflareEnv, lead: Lead): Promise<void> {
+export async function sendLeadEmails(env: CloudflareEnv, lead: Lead, leadId: number): Promise<void> {
 	const template = templateFor(lead.source);
 	const notifyTo = env.LEAD_NOTIFY_TO;
 
@@ -17,7 +17,7 @@ export async function sendLeadEmails(env: CloudflareEnv, lead: Lead): Promise<vo
 	// Business notification — reply-to the customer so a reply reaches them.
 	if (notifyTo) {
 		const notify = template.notify(lead);
-		jobs.push(sendEmail(env, { to: notifyTo, replyTo: lead.email, ...notify }));
+		jobs.push(sendEmail(env, { to: notifyTo, replyTo: lead.email, idempotencyKey: `lead-${leadId}-notify`, ...notify }));
 	} else {
 		console.warn("[email] LEAD_NOTIFY_TO not set — skipping business notification");
 	}
@@ -25,7 +25,7 @@ export async function sendLeadEmails(env: CloudflareEnv, lead: Lead): Promise<vo
 	// Customer confirmation.
 	if (lead.email) {
 		const confirm = template.confirm(lead);
-		jobs.push(sendEmail(env, { to: lead.email, ...confirm }));
+		jobs.push(sendEmail(env, { to: lead.email, idempotencyKey: `lead-${leadId}-confirm`, ...confirm }));
 	}
 
 	await Promise.allSettled(jobs);

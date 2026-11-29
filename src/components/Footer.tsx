@@ -1,9 +1,7 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { Music, Star, Phone, Mail, MapPin, Clock } from "lucide-react";
-import { locations, locationSlugs } from "@/app/locations/locations-data";
+import { locations, locationSlugs } from "@/features/locations/locations-data";
 
 const services = [
 	{ label: "Standard Cleaning", href: "/cleaning-services-in-wa/standard-cleaning" },
@@ -24,7 +22,7 @@ const socialClass =
 	"flex h-[38px] w-[38px] items-center justify-center rounded-[11px] bg-white/[0.07] text-ink-400 transition-all duration-200 hover:bg-pink-500 hover:text-white";
 
 export default function Footer() {
-	const pathname = usePathname();
+	const pathname = useLocation({ select: (l) => l.pathname });
 	if (pathname?.startsWith("/admin")) return null;
 
 	return (
@@ -33,7 +31,6 @@ export default function Footer() {
 				<div className="mb-[26px] grid grid-cols-1 gap-11 border-b border-white/[0.08] pb-[46px] md:grid-cols-[1.7fr_1fr_1fr_1.2fr]">
 					<div>
 						<div className="mb-4 flex items-center gap-[11px]">
-							{/* eslint-disable-next-line @next/next/no-img-element */}
 							<img loading="lazy" src="/img/logo-96.png" alt="Cleaning Paradise" className="h-[42px] w-[42px] rounded-full" />
 							<span className="text-[21px] text-white">Cleaning Paradise</span>
 						</div>
@@ -68,7 +65,7 @@ export default function Footer() {
 						<h4 className="mb-4 text-[11px] font-bold tracking-[0.1em] text-white uppercase">Services</h4>
 						<div className="flex flex-col gap-2.5">
 							{services.map((s) => (
-								<Link key={s.label} href={s.href} className="text-sm text-ink-400 transition-colors duration-150 hover:text-pink-500">
+								<Link key={s.label} to={s.href} className="text-sm text-ink-400 transition-colors duration-150 hover:text-pink-500">
 									{s.label}
 								</Link>
 							))}
@@ -78,7 +75,7 @@ export default function Footer() {
 						<h4 className="mb-4 text-[11px] font-bold tracking-[0.1em] text-white uppercase">Locations</h4>
 						<div className="flex flex-col gap-2.5">
 							{footerLocations.map((l) => (
-								<Link key={l.href} href={l.href} className="text-sm text-ink-400 transition-colors duration-150 hover:text-pink-500">
+								<Link key={l.href} to={l.href} className="text-sm text-ink-400 transition-colors duration-150 hover:text-pink-500">
 									{l.label}
 								</Link>
 							))}
@@ -109,9 +106,9 @@ export default function Footer() {
 						© 2026 Cleaning Paradise LLC. All rights reserved. · Licensed, Insured &amp; Bonded{/* TODO: agregar UBI/license # cuando el cliente lo pase (item 18) */}
 					</div>
 					<div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
-						<Link href="/privacy" className="hover:text-pink-500">Privacy</Link>
+						<Link to="/privacy" className="hover:text-pink-500">Privacy</Link>
 						<span aria-hidden>·</span>
-						<Link href="/terms" className="hover:text-pink-500">Terms</Link>
+						<Link to="/terms" className="hover:text-pink-500">Terms</Link>
 						<span aria-hidden>·</span>
 						<a href="/sitemap.xml" className="hover:text-pink-500">Sitemap</a>
 					</div>

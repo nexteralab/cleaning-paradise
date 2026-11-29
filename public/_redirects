@@ -1,0 +1,23 @@
+# Antes redirects() de next.config.ts. Los aplica Cloudflare antes de llegar al worker.
+# https://developers.cloudflare.com/workers/static-assets/redirects/
+/plans-pricing /  301
+# URLs del WordPress viejo (Wayback + DataForSEO) → equivalente nuevo.
+/home / 301
+/shop / 301
+/faqs /#faq 301
+/book-your-cleaner /contact 301
+/product/* /contact 301
+/product-category/* /contact 301
+/cart /contact 301
+/metform-form/* /contact 301
+/residential-cleaning /cleaning-services-in-wa 301
+/professional-cleaning-services /cleaning-services-in-wa 301
+/verified-company /about-us 301
+/trusted-by-thumbtack /about-us 301
+/refund-guarantee-* /about-us 301
+/2024/* /blog 301
+/category/* /blog 301
+/tag/* /blog 301
+/author/* /blog 301
+# ponytail: imágenes viejas sin equivalente 1:1, todas a la home.
+/wp-content/* / 301

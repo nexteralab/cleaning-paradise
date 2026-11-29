@@ -14,7 +14,6 @@
 /coverage
 
 # next.js
-/.next/
 /out/
 
 # production
@@ -43,7 +42,6 @@ yarn-error.log*
 next-env.d.ts
 
 # OpenNext
-/.open-next
 
 # wrangler files
 .wrangler
@@ -54,3 +52,7 @@ next-env.d.ts
 
 # credenciales locales de prueba (nunca a git)
 /src/data/*.local.md
+
+# TanStack Start / Vite
+/dist
+.tanstack

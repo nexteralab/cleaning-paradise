@@ -1,8 +1,7 @@
 // The shared body of the four checklist pages. Each route hardcodes its own
 // service/checklist pair and hands the matching data object in here, so there
 // are no dynamic params to resolve — that's what kept 404ing in production.
-import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import {
 	AppWindow,
 	ArrowRight,
@@ -24,6 +23,9 @@ import {
 	type LucideIcon,
 } from "lucide-react";
 import JsonLd from "@/components/JsonLd";
+import { SITE } from "@/lib/schema";
+import { seo } from "@/lib/seo";
+import type { SiteCms } from "@/server/content";
 import type {
 	AddonIcon,
 	ChecklistPage,
@@ -31,7 +33,6 @@ import type {
 	RoomIcon,
 } from "./checklists-data";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cleaningparadisellc.com";
 
 const roomIcons: Record<RoomIcon, LucideIcon> = {
 	utensils: Utensils,
@@ -52,23 +53,17 @@ const addonIcons: Record<AddonIcon, LucideIcon> = {
 	home: House,
 };
 
-/** Metadata for a checklist route — same shape for all four. */
-export function checklistMetadata(page: ChecklistPage): Metadata {
-	const path = `/cleaning-services-in-wa/${page.service}/${page.checklist}`;
-	return {
+/** head() de una ruta de checklist — misma forma para las cuatro. */
+export function checklistHead(page: ChecklistPage, cms?: SiteCms) {
+	return seo({
+		cms,
 		title: page.metaTitle,
 		description: page.description,
-		alternates: { canonical: path },
-		openGraph: {
-			type: "article",
-			siteName: "Cleaning Paradise",
-			title: page.metaTitle,
-			description: page.description,
-			url: `${base}${path}`,
-		},
-		// Placeholders stay out of the index until their rooms are written.
-		...(page.rooms ? {} : { robots: { index: false, follow: true } }),
-	};
+		path: `/cleaning-services-in-wa/${page.service}/${page.checklist}`,
+		og: { type: "article" },
+		// Los placeholders quedan fuera del índice hasta que se escriban sus rooms.
+		robots: page.rooms ? undefined : "noindex, follow",
+	});
 }
 
 function Footnote({ parts }: { parts: NotePart[] }) {
@@ -78,7 +73,7 @@ function Footnote({ parts }: { parts: NotePart[] }) {
 				typeof part === "string" ? (
 					part
 				) : (
-					<Link key={i} href={part.href} className="font-semibold text-ink-900 not-italic hover:text-pink-500">
+					<Link key={i} to={part.href} className="font-semibold text-ink-900 not-italic hover:text-pink-500">
 						{part.label}
 					</Link>
 				),
@@ -96,7 +91,7 @@ function SectionPill({ children }: { children: React.ReactNode }) {
 }
 
 export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
-	const url = `${base}/cleaning-services-in-wa/${page.service}/${page.checklist}`;
+	const url = `${SITE}/cleaning-services-in-wa/${page.service}/${page.checklist}`;
 	const servicePath = `/cleaning-services-in-wa/${page.service}`;
 
 	return (
@@ -106,18 +101,18 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 					"@context": "https://schema.org",
 					"@type": "BreadcrumbList",
 					itemListElement: [
-						{ "@type": "ListItem", position: 1, name: "Home", item: base },
+						{ "@type": "ListItem", position: 1, name: "Home", item: SITE },
 						{
 							"@type": "ListItem",
 							position: 2,
 							name: "Cleaning Services",
-							item: `${base}/cleaning-services-in-wa`,
+							item: `${SITE}/cleaning-services-in-wa`,
 						},
 						{
 							"@type": "ListItem",
 							position: 3,
 							name: "Cleaning Checklists",
-							item: `${base}/cleaning-services-in-wa/checklists`,
+							item: `${SITE}/cleaning-services-in-wa/checklists`,
 						},
 						{ "@type": "ListItem", position: 4, name: page.name, item: url },
 					],
@@ -148,7 +143,7 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 						<ol className="flex flex-wrap items-center justify-center gap-2 text-[12.5px] font-semibold">
 							<li>
 								<Link
-									href="/cleaning-services-in-wa"
+									to="/cleaning-services-in-wa"
 									className="text-[#808098] no-underline transition-colors hover:text-pink-500"
 								>
 									Services
@@ -157,7 +152,7 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 							<li aria-hidden="true" className="text-ink-300">/</li>
 							<li>
 								<Link
-									href="/cleaning-services-in-wa/checklists"
+									to="/cleaning-services-in-wa/checklists"
 									className="text-[#808098] no-underline transition-colors hover:text-pink-500"
 								>
 									Checklists
@@ -180,13 +175,13 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 					</p>
 					<div className="mt-[30px] flex flex-wrap items-center justify-center gap-3">
 						<Link
-							href="/contact"
+							to="/contact"
 							className="inline-flex items-center gap-2 rounded-full bg-pink-500 px-8 py-[15px] text-base font-semibold text-white no-underline shadow-[0_8px_24px_rgba(255,80,181,0.30)] transition-all duration-200 ease-(--ease-out) hover:-translate-y-0.5 hover:bg-pink-600"
 						>
 							Contact us
 						</Link>
 						<Link
-							href={servicePath}
+							to={servicePath}
 							className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink-200 bg-white px-[30px] py-3.5 text-base font-semibold text-ink-900 no-underline transition-colors hover:border-pink-500 hover:text-pink-500"
 						>
 							{page.serviceLinkLabel}
@@ -213,7 +208,7 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 							the checklists hub or ask us what&apos;s included.
 						</p>
 						<Link
-							href="/cleaning-services-in-wa/checklists"
+							to="/cleaning-services-in-wa/checklists"
 							className="inline-flex items-center gap-2 rounded-full bg-pink-500 px-7 py-3.5 text-[15px] font-bold text-white no-underline transition-all duration-200 ease-(--ease-out) hover:-translate-y-0.5 hover:bg-pink-600"
 						>
 							<ListChecks size={16} />
@@ -385,7 +380,7 @@ export default function ChecklistPageView({ page }: { page: ChecklistPage }) {
 							</p>
 							<div className="mt-5 flex flex-wrap items-center justify-center gap-3">
 								<Link
-									href="/contact"
+									to="/contact"
 									className="inline-flex items-center gap-2 rounded-full bg-pink-500 px-[30px] py-3.5 text-[15px] font-semibold text-white no-underline shadow-[0_8px_24px_rgba(255,80,181,0.30)] transition-all duration-200 ease-(--ease-out) hover:-translate-y-0.5 hover:bg-pink-600"
 								>
 									Contact us <ArrowRight size={16} />

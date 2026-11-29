@@ -1,5 +1,5 @@
 import { useId } from "react";
-import Link from "next/link";
+import { Link } from "@tanstack/react-router";
 import { SMS_CONSENT_LABEL, SMS_DISCLOSURE } from "@/lib/sms-consent";
 
 // Opt-in de SMS requerido por Twilio (A2P 10DLC). El texto legal vive en lib/sms-consent.ts
@@ -20,8 +20,8 @@ export default function SmsConsent() {
 			<p id={id} className="mt-1 pl-[26px] text-[10.5px] leading-[1.5] text-ink-500 [&_a]:underline [&_a]:hover:text-pink-500">
 				{SMS_DISCLOSURE} See our{" "}
 				{/* Pestaña nueva: navegar en la misma borraría lo que el cliente ya llenó. */}
-				<Link href="/terms#sms" target="_blank" rel="noopener noreferrer">Text message terms</Link> and{" "}
-				<Link href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link>.
+				<Link to="/terms" hash="sms" target="_blank" rel="noopener noreferrer">Text message terms</Link> and{" "}
+				<Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy</Link>.
 			</p>
 		</div>
 	);

@@ -1,10 +1,13 @@
 import Reveal from "@/components/Reveal";
 import ReviewCard from "@/components/ReviewCard";
-import { reviews } from "@/lib/reviews";
+import { useRouteContext } from "@tanstack/react-router";
 
 /* Full-bleed marquee of review cards — track ×2, hover pausa.
    ponytail: pr en cada card (no gap/px en el track): así -50% calza exacto y el loop es invisible. */
 export default function ReviewsTrack() {
+	// CMS › Reviews & FAQs (las carga el layout _site).
+	const reviews = useRouteContext({ from: "/_site" }).cms.reviews;
+	if (!reviews.length) return null;
 	return (
 		<Reveal>
 			<div className="group mb-[34px] w-full overflow-hidden pt-2 pb-6">

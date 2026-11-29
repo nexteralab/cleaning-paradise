@@ -1,5 +1,3 @@
-"use client";
-
 // Video de fondo sobre un poster <img>. El poster es lo que pinta primero (LCP);
 // el video solo se descarga en escritorio, sin reduced-motion ni ahorro de datos,
 // y cuando la sección entra en pantalla. Autoplay con reintentos

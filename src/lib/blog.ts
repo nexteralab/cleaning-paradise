@@ -29,6 +29,9 @@ export type Post = {
 	read_time_minutes: number | null;
 	published: boolean;
 	published_at: string | null;
+	cover_alt: string;
+	og_image: string;
+	noindex: boolean;
 	created_at: string;
 	updated_at: string;
 };
@@ -56,29 +59,37 @@ export function cardCover(url: string | null): string {
 
 export function formatDate(iso: string | null): string {
 	if (!iso) return "";
+	// Zona fija (la del negocio): sin ella el servidor (UTC) y el navegador pintan días
+	// distintos y React descarta el HTML del SSR (hydration mismatch).
 	return new Date(iso).toLocaleDateString("en-US", {
 		year: "numeric",
 		month: "long",
 		day: "numeric",
+		timeZone: "America/Los_Angeles",
 	});
 }
 
 // --- D1 -------------------------------------------------------------------
 // SQLite no tiene arrays ni boolean: tags es JSON en TEXT, published es 0/1.
 
-type Row = Omit<Post, "tags" | "published"> & { tags: string; published: number };
+type Row = Omit<Post, "tags" | "published" | "noindex"> & { tags: string; published: number; noindex: number };
 
 function toPost(row: Row): Post {
 	return {
 		...row,
 		tags: JSON.parse(row.tags || "[]") as string[],
 		published: row.published === 1,
+		noindex: row.noindex === 1,
 	};
 }
 
+// Publicado y con fecha ya cumplida (published + fecha futura = programado). Se evalúa en
+// SQL en cada consulta: una constante JS con la hora quedaría congelada en el isolate.
+const LIVE = "published = 1 AND (published_at IS NULL OR published_at <= strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))";
+
 export async function getPublishedPosts(env: CloudflareEnv, limit?: number): Promise<Post[]> {
 	const { results } = await env.DB.prepare(
-		`SELECT * FROM posts WHERE published = 1 ORDER BY published_at DESC${limit ? " LIMIT ?" : ""}`,
+		`SELECT * FROM posts WHERE ${LIVE} ORDER BY published_at DESC${limit ? " LIMIT ?" : ""}`,
 	)
 		.bind(...(limit ? [limit] : []))
 		.all<Row>();
@@ -86,20 +97,10 @@ export async function getPublishedPosts(env: CloudflareEnv, limit?: number): Pro
 }
 
 export async function getPublishedPost(env: CloudflareEnv, slug: string): Promise<Post | null> {
-	const row = await env.DB.prepare("SELECT * FROM posts WHERE published = 1 AND slug = ?")
+	const row = await env.DB.prepare(`SELECT * FROM posts WHERE ${LIVE} AND slug = ?`)
 		.bind(slug)
 		.first<Row>();
 	return row ? toPost(row) : null;
 }
 
-export async function getAllPosts(env: CloudflareEnv): Promise<Post[]> {
-	const { results } = await env.DB.prepare(
-		"SELECT * FROM posts ORDER BY created_at DESC",
-	).all<Row>();
-	return results.map(toPost);
-}
 
-export async function getPost(env: CloudflareEnv, id: string): Promise<Post | null> {
-	const row = await env.DB.prepare("SELECT * FROM posts WHERE id = ?").bind(id).first<Row>();
-	return row ? toPost(row) : null;
-}

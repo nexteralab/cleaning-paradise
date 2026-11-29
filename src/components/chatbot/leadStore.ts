@@ -1,5 +1,3 @@
-"use client";
-
 import { useSyncExternalStore } from "react";
 
 // Minimal zustand-style store (no dependency) that persists the lead the

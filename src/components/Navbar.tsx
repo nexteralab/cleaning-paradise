@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link } from "@tanstack/react-router";
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Phone, Menu, X } from "lucide-react";
@@ -16,7 +14,7 @@ const links = [
 
 export default function Navbar() {
 	const [open, setOpen] = useState(false);
-	const pathname = usePathname();
+	const pathname = useLocation({ select: (l) => l.pathname });
 
 	if (pathname?.startsWith("/admin")) return null;
 
@@ -27,11 +25,10 @@ export default function Navbar() {
 		<div className="fixed top-[30px] right-8 left-[30px] z-[9999] md:top-[42px] md:right-auto md:left-[42px]">
 			<nav className="flex items-center gap-4 rounded-2xl bg-white/60 py-2 pr-2 pl-4 shadow-[0_1px_3px_rgba(0,0,0,0.1)] backdrop-blur-[12px] md:gap-6">
 				<Link
-					href="/"
+					to="/"
 					onClick={() => setOpen(false)}
 					className="flex items-center gap-2 text-sm md:text-lg font-semibold tracking-[-0.02em] whitespace-nowrap text-black truncate"
 				>
-					{/* eslint-disable-next-line @next/next/no-img-element */}
 					<img src="/img/logo-96.png" alt="Cleaning Paradise logo" className="h-7 w-7 rounded-full" />
 					Cleaning Paradise
 				</Link>
@@ -41,7 +38,7 @@ export default function Navbar() {
 						return (
 							<Link
 								key={l.href}
-								href={l.href}
+								to={l.href}
 								aria-current={active ? "page" : undefined}
 								className={`text-sm whitespace-nowrap text-[#1f2937] transition-opacity duration-150 hover:opacity-60 ${
 									active ? "font-bold" : "font-medium"
@@ -97,7 +94,7 @@ export default function Navbar() {
 									transition={{ delay: 0.05 + i * 0.05, duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
 								>
 									<Link
-										href={l.href}
+										to={l.href}
 										onClick={() => setOpen(false)}
 										aria-current={active ? "page" : undefined}
 										className={`block rounded-xl px-3 py-2.5 text-sm text-[#1f2937] transition-opacity hover:opacity-60 ${
@@ -110,7 +107,7 @@ export default function Navbar() {
 							);
 						})}
 						<Link
-							href="/contact"
+							to="/contact"
 							onClick={() => setOpen(false)}
 							className="rounded-xl bg-pink-500 px-5 py-2.5 text-center text-sm font-medium text-white"
 						>

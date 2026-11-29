@@ -7,5 +7,8 @@ interface CloudflareEnv {
 	// Resend transactional email (optional — email is skipped if unset).
 	RESEND_API_KEY?: string;
 	EMAIL_FROM?: string;
+	APP_URL: string;
+	// Solo para POST /api/setup (alta del primer admin). Secret del Worker.
+	ADMIN_TOKEN?: string;
 	LEAD_NOTIFY_TO?: string;
 }
