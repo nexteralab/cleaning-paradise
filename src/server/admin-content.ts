@@ -5,7 +5,7 @@ import { z } from "zod";
 import { can } from "@/admin/lib/permissions";
 import { businessInput, cityInput, CITY_FIELDS, DEFAULT_BUSINESS, faqInput, pageSeo, parseJsonLd, postInput, redirectInput, reorderInput, reviewInput, sitePath, type CityInput } from "@/lib/content";
 import { locations } from "@/features/locations/locations-data";
-import { isBuilderPage, pageBlocksInput } from "@/lib/page-blocks";
+import { BLOCKS, isBuilderPage, pageBlocksInput, requiredFixedBlocks } from "@/lib/page-blocks";
 import { env } from "@/lib/env";
 import { sitePages } from "@/lib/site-pages";
 import { clearContentCache } from "./content";
@@ -85,6 +85,9 @@ adminContent.put("/pages/blocks", edit, async (c) => {
 	const path = sitePath.parse(c.req.query("path") ?? "");
 	if (!isBuilderPage(path)) throw new HTTPException(404, { message: "This page isn't built with sections" });
 	const { blocks } = await body(c, pageBlocksInput);
+	// Los textos legales fijos (SMS aprobado por Twilio) no se pueden quitar ni ocultar.
+	for (const t of requiredFixedBlocks(path))
+		if (!blocks.some((b) => b.type === t && !b.hidden)) throw new HTTPException(400, { message: `“${BLOCKS[t].label}” is required on this page and can't be removed or hidden.` });
 	const before = await db().query.pages.findFirst({ where: eq(pages.path, path) });
 	const [row] = await db()
 		.insert(pages)

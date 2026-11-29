@@ -70,6 +70,7 @@ export default function PageEditor({ path }: { path: string }) {
 							<TabsList>
 								<TabsTrigger value="sections">Sections</TabsTrigger>
 								{questions && <TabsTrigger value="questions">Questions</TabsTrigger>}
+								{city && <TabsTrigger value="city">City text</TabsTrigger>}
 							</TabsList>
 							<TabsContent value="sections" className="mt-4">
 								<SectionsEditor page={page} onFocus={setFocus} />
@@ -77,6 +78,11 @@ export default function PageEditor({ path }: { path: string }) {
 							{questions && (
 								<TabsContent value="questions" className="mt-4">
 									<PageFaqs page={page.path} />
+								</TabsContent>
+							)}
+							{city && (
+								<TabsContent value="city" className="mt-4">
+									<CityContent slug={slug} />
 								</TabsContent>
 							)}
 						</Tabs>
@@ -103,7 +109,13 @@ export default function PageEditor({ path }: { path: string }) {
 							<DialogTitle>{page.name} · History</DialogTitle>
 							<DialogDescription>Every saved version of this page's content. Restoring saves it as a new version.</DialogDescription>
 						</DialogHeader>
-						<RevisionHistory entity={city ? "city" : "page"} entityId={city ? slug : page.path} onRestored={() => setHistory(false)} />
+						{sections && <RevisionHistory entity="page" entityId={page.path} onRestored={() => setHistory(false)} />}
+						{city && (
+							<>
+								{sections && <h4 className="pt-2 text-sm font-semibold">City text</h4>}
+								<RevisionHistory entity="city" entityId={slug} onRestored={() => setHistory(false)} />
+							</>
+						)}
 					</DialogContent>
 				</Dialog>
 			)}

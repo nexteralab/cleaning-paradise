@@ -25,9 +25,10 @@ export const issuesByPath = (issues: z.core.$ZodIssue[], blockIndex: number) =>
 
 /** Short text to recognize a block in the list: its title / first text field. */
 export function summary(props: Record<string, Json>): string {
-  for (const k of ['title', 'eyebrow', 'lead', 'sub', 'text']) {
+  for (const k of ['title', 'eyebrow', 'lead', 'sub', 'subtitle', 'text']) {
     const v = props[k]
-    if (typeof v === 'string' && v.trim()) return v.replace(/[*\n]/g, ' ').replace(/\s+/g, ' ').trim()
+    // Sin marcas de formato: *énfasis*, ## títulos, [links](url), **negrita**.
+    if (typeof v === 'string' && v.trim()) return v.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/(^|\n)(##|-|>) /g, ' ').replace(/[*\n]/g, ' ').replace(/\s+/g, ' ').trim()
   }
   return ''
 }

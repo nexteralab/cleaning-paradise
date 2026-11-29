@@ -149,7 +149,7 @@ export function SectionsEditor({ page, onFocus }: { page: PageRow; onFocus: (id:
 					</div>
 				))}
 			</div>
-			<AddBlockDialog open={add.isOpen} onOpenChange={add.onOpenChange} onPick={insert} />
+			<AddBlockDialog open={add.isOpen} onOpenChange={add.onOpenChange} onPick={insert} path={page.path} />
 		</div>
 	);
 }

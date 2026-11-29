@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 
-// Markdown mínimo para textos cortos del CMS (FAQs): [texto](/ruta o https://…) y **negrita**.
+// Markdown mínimo para textos del CMS: [texto](/ruta, /ruta#ancla, #ancla, https://, tel:, mailto:) y **negrita**.
 // ponytail: sin librería — un parser de 15 líneas; si hace falta más Markdown, usar marked en el servidor.
 const TOKEN = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*/g;
 
@@ -12,15 +12,24 @@ export function RichText({ md, linkClassName }: { md: string; linkClassName?: st
 		if (m.index! > last) out.push(md.slice(last, m.index));
 		const [, label, href, bold] = m;
 		if (bold) out.push(<strong key={m.index}>{bold}</strong>);
-		else if (href!.startsWith("/"))
+		else if (href!.startsWith("/") && !href!.startsWith("//")) {
+			// Ruta del sitio (con #ancla opcional, ej. /terms#sms): navegación del router.
+			const [to, hash] = href!.split("#");
 			out.push(
-				<Link key={m.index} to={href as "/"} className={linkClassName}>
+				<Link key={m.index} to={to as "/"} hash={hash} className={linkClassName}>
 					{label}
 				</Link>,
 			);
-		else
+		} else if (/^https?:\/\//.test(href!))
 			out.push(
 				<a key={m.index} href={href} target="_blank" rel="noopener" className={linkClassName}>
+					{label}
+				</a>,
+			);
+		// #ancla, tel:, mailto: → en la misma pestaña.
+		else
+			out.push(
+				<a key={m.index} href={href} className={linkClassName}>
 					{label}
 				</a>,
 			);

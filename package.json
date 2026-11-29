@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "vite dev --port 3100 --strictPort",
     "build": "vite build",
     "deploy": "vite build && wrangler deploy",
     "preview": "vite preview",

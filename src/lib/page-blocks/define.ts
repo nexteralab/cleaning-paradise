@@ -6,6 +6,8 @@ export interface BlockDef<S extends z.ZodObject = z.ZodObject> {
   description: string
   schema: S
   defaults: z.input<S>
+  /** Bloque fijo (texto legal aprobado): no se edita, oculta, duplica ni borra. */
+  fixed?: boolean
 }
 export const defineBlock = <S extends z.ZodObject>(d: BlockDef<S>) => d
 
