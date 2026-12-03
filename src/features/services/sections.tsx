@@ -230,7 +230,7 @@ export function ServiceNotesSection({ p }: { p: BlockProps<"serviceNotes"> }) {
 	return (
 		<section className="bg-white px-6 pt-[clamp(52px,6vw,88px)]">
 			<div className="mx-auto max-w-[1360px]">
-				<ServiceNotes tabs={tabs} />
+				<ServiceNotes title={p.title} tabs={tabs} />
 			</div>
 		</section>
 	);

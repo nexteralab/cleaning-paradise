@@ -78,6 +78,7 @@ export interface ServiceContent {
 	coverageText: string;
 	faqHeading: string;
 	serviceNotes?: ServiceNotesTab[];
+	notesTitle?: string;
 }
 
 const defaultFrequencyChips = [
@@ -345,6 +346,7 @@ export const services: Record<string, ServiceContent> = {
 
 	"move-in-out": { // CHECK
 		slug: "move-in-out",
+		notesTitle: "What we clean. Room by Room",
 		metaTitle: "Move In & Move Out Cleaning Seattle | Cleaning Paradise",
 		metaDescription:
 			"Move out cleaning in Seattle for homes and apartments: inside cabinets, appliances and closets, top to bottom. Get your deposit back. Free quote.",

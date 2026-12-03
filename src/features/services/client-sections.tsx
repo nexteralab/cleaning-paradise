@@ -313,7 +313,7 @@ export function FaqAccordion({ items }: { items: SiteFaq[] }) {
 
 const noteIcons = { info: Info, sparkles: Sparkles, "shield-check": ShieldCheck } as const;
 
-export function ServiceNotes({ tabs }: { tabs: ServiceNotesTab[] }) {
+export function ServiceNotes({ title, tabs }: { title?: string; tabs: ServiceNotesTab[] }) {
 	const [active, setActive] = useState(0);
 	const tab = tabs[active] ?? tabs[0];
 	if (!tab) return null;
@@ -326,7 +326,7 @@ export function ServiceNotes({ tabs }: { tabs: ServiceNotesTab[] }) {
 						Service Notes
 					</div>
 					<h2 className="font-heading text-[clamp(28px,3.2vw,48px)] leading-[1.15] font-normal tracking-[-0.02em] text-ink-900">
-						Good to Know Before Your Visit
+						{title || "Good to Know Before Your Visit"}
 					</h2>
 				</div>
 				{tab.cta && (

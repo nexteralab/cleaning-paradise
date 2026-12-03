@@ -65,6 +65,7 @@ const introOf = (s: ServiceContent) => ({
 	button: { label: "Get a free quote", href: "/contact" },
 });
 const notesOf = (s: ServiceContent) => ({
+	title: s.notesTitle ?? "",
 	tabs: (s.serviceNotes ?? []).map((t) => ({
 		label: t.label,
 		lead: t.lead ?? "",
@@ -132,6 +133,8 @@ export const serviceNotes = defineBlock({
 	label: "Good to know (tabs)",
 	description: "What's included and not included, in tabs with icon groups.",
 	schema: z.object({
+		// ponytail: default "" so pages saved before this field still validate
+		title: z.string().trim().max(300).default("").meta({ kind: "text", label: "Title", help: "Empty = Good to Know Before Your Visit." }),
 		tabs: F.list(
 			"Tabs",
 			z.object({
