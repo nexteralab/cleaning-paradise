@@ -3,10 +3,12 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 import { can } from "@/admin/lib/permissions";
-import { businessInput, cityInput, CITY_FIELDS, DEFAULT_BUSINESS, faqInput, pageSeo, parseJsonLd, postInput, redirectInput, reorderInput, reviewInput, sitePath, type CityInput } from "@/lib/content";
+import { notificationsInput, businessInput, cityInput, CITY_FIELDS, DEFAULT_BUSINESS, faqInput, pageSeo, parseJsonLd, postInput, redirectInput, reorderInput, reviewInput, sitePath, type CityInput } from "@/lib/content";
 import { locations } from "@/features/locations/locations-data";
 import { BLOCKS, isBuilderPage, pageBlocksInput, requiredFixedBlocks } from "@/lib/page-blocks";
 import { env } from "@/lib/env";
+import { leadRecipients } from "@/lib/email";
+import { sendEmail } from "@/lib/email/send";
 import { sitePages } from "@/lib/site-pages";
 import { clearContentCache } from "./content";
 import { db, schema } from "./db";
@@ -198,9 +200,9 @@ type PostRow = typeof posts.$inferSelect;
 const liveUrl = (p: Pick<PostRow, "slug" | "published">) => (p.published ? `/blog/${p.slug}` : null);
 
 function toPostValues(d: z.infer<typeof postInput>) {
+	const jsonLd = parseJsonLd(d.jsonLd);
 	return {
 		title: d.title,
-	const jsonLd = parseJsonLd(d.jsonLd);
 		slug: d.slug,
 		kicker: d.kicker,
 		category: d.category,
@@ -220,9 +222,9 @@ function toPostValues(d: z.infer<typeof postInput>) {
 		metaDescription: d.seoDescription || null,
 		ogImage: d.ogImage,
 		noindex: d.noindex,
+		jsonLd: jsonLd.ok ? jsonLd.value : [],
 	};
 }
-		jsonLd: jsonLd.ok ? jsonLd.value : [],
 
 /** Publicar (o mover algo publicado) exige content.publish. Guardar borradores, solo edit. */
 function assertPublish(c: C, published: boolean, before?: PostRow) {
@@ -323,6 +325,41 @@ adminContent.put("/settings/business", edit, async (c) => {
 	await audit("settings", "business", "update", row!.value, c.var.actor);
 	clearContentCache();
 	return c.json({ value: row!.value, updatedAt: row!.updatedAt, updatedBy: row!.updatedBy });
+});
+
+// ---------- Notificaciones de leads ----------
+// Solo admin/owner (team.manage): desde aquí se decide quién recibe los leads.
+const manage = need({ team: ["manage"] });
+
+adminContent.get("/settings/notifications", manage, async (c) => {
+	const row = await db().query.settings.findFirst({ where: eq(settings.key, "notifications") });
+	const parsed = notificationsInput.safeParse(row?.value);
+	return c.json({ value: parsed.success ? parsed.data : null, recipients: await leadRecipients(env), updatedAt: row?.updatedAt ?? null, updatedBy: row?.updatedBy ?? null });
+});
+
+adminContent.put("/settings/notifications", manage, async (c) => {
+	const value = await body(c, notificationsInput);
+	const [row] = await db()
+		.insert(settings)
+		.values({ key: "notifications", value, ...stamp(c.var.actor) })
+		.onConflictDoUpdate({ target: settings.key, set: { value, ...stamp(c.var.actor) } })
+		.returning();
+	await audit("settings", "notifications", "update", row!.value, c.var.actor);
+	return c.json({ value: row!.value, recipients: value.leadTo, updatedAt: row!.updatedAt, updatedBy: row!.updatedBy });
+});
+
+// Correo de prueba a los destinatarios guardados: confirma que llegan (y no a spam).
+adminContent.post("/settings/notifications/test", manage, async (c) => {
+	const to = await leadRecipients(env);
+	if (!to.length) throw new HTTPException(400, { message: "Add at least one email first" });
+	const ok = await sendEmail(env, {
+		to,
+		subject: "Test: new lead notifications",
+		text: `This is a test from the Cleaning Paradise CMS, sent by ${c.var.actor}. New quote requests from the website will arrive at this address.`,
+		html: `<p>This is a test from the Cleaning Paradise CMS, sent by ${c.var.actor}.</p><p>New quote requests from the website will arrive at this address.</p>`,
+	});
+	if (!ok) throw new HTTPException(502, { message: "The email could not be sent. Check the email service (Resend) settings." });
+	return c.json({ to });
 });
 
 // ---------- Reviews ----------
@@ -517,6 +554,8 @@ adminContent.post("/revisions/:id/restore", edit, async (c) => {
 			.set({
 				...fields,
 				noindex: isTechnical(c) ? old.noindex : before.noindex,
+				// Revisiones de antes de 0017 no traen jsonLd.
+				jsonLd: isTechnical(c) ? (old.jsonLd ?? []) : before.jsonLd,
 				published: before.published,
 				publishedAt: before.publishedAt,
 				...stamp(actor),
@@ -549,5 +588,3 @@ adminContent.post("/revisions/:id/restore", edit, async (c) => {
 
 	throw new HTTPException(400, { message: "Only pages, posts, cities and business info can be restored" });
 });
-				// Revisiones de antes de 0017 no traen jsonLd.
-				jsonLd: isTechnical(c) ? (old.jsonLd ?? []) : before.jsonLd,

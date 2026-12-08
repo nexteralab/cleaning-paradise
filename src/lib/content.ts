@@ -206,3 +206,9 @@ export const cityInput = z.object({
 });
 export type CityInput = z.infer<typeof cityInput>;
 export const CITY_FIELDS = Object.keys(cityInput.shape) as (keyof CityInput)[];
+
+// CMS › Notifications: a quién le llega el aviso de cada lead nuevo (settings.key = "notifications").
+export const notificationsInput = z.object({
+	leadTo: z.array(z.email("Use a full email address").trim().toLowerCase().max(254)).min(1, "Add at least one email").max(5, "Up to 5 emails"),
+});
+export type Notifications = z.infer<typeof notificationsInput>;

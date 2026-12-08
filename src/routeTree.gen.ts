@@ -29,6 +29,7 @@ import { Route as AdminInviteTokenRouteImport } from './routes/admin/invite.$tok
 import { Route as AdminAuthenticatedTeamRouteImport } from './routes/admin/_authenticated/team'
 import { Route as AdminAuthenticatedReviewsRouteImport } from './routes/admin/_authenticated/reviews'
 import { Route as AdminAuthenticatedRedirectsRouteImport } from './routes/admin/_authenticated/redirects'
+import { Route as AdminAuthenticatedNotificationsRouteImport } from './routes/admin/_authenticated/notifications'
 import { Route as AdminAuthenticatedMediaRouteImport } from './routes/admin/_authenticated/media'
 import { Route as AdminAuthenticatedBusinessRouteImport } from './routes/admin/_authenticated/business'
 import { Route as AdminAuthenticatedActivityRouteImport } from './routes/admin/_authenticated/activity'
@@ -147,6 +148,12 @@ const AdminAuthenticatedRedirectsRoute =
   AdminAuthenticatedRedirectsRouteImport.update({
     id: '/redirects',
     path: '/redirects',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedNotificationsRoute =
+  AdminAuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AdminAuthenticatedRouteRoute,
   } as any)
 const AdminAuthenticatedMediaRoute = AdminAuthenticatedMediaRouteImport.update({
@@ -273,6 +280,7 @@ export interface FileRoutesByFullPath {
   '/admin/activity': typeof AdminAuthenticatedActivityRoute
   '/admin/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/media': typeof AdminAuthenticatedMediaRoute
+  '/admin/notifications': typeof AdminAuthenticatedNotificationsRoute
   '/admin/redirects': typeof AdminAuthenticatedRedirectsRoute
   '/admin/reviews': typeof AdminAuthenticatedReviewsRoute
   '/admin/team': typeof AdminAuthenticatedTeamRoute
@@ -311,6 +319,7 @@ export interface FileRoutesByTo {
   '/admin/activity': typeof AdminAuthenticatedActivityRoute
   '/admin/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/media': typeof AdminAuthenticatedMediaRoute
+  '/admin/notifications': typeof AdminAuthenticatedNotificationsRoute
   '/admin/redirects': typeof AdminAuthenticatedRedirectsRoute
   '/admin/reviews': typeof AdminAuthenticatedReviewsRoute
   '/admin/team': typeof AdminAuthenticatedTeamRoute
@@ -351,6 +360,7 @@ export interface FileRoutesById {
   '/admin/_authenticated/activity': typeof AdminAuthenticatedActivityRoute
   '/admin/_authenticated/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/_authenticated/media': typeof AdminAuthenticatedMediaRoute
+  '/admin/_authenticated/notifications': typeof AdminAuthenticatedNotificationsRoute
   '/admin/_authenticated/redirects': typeof AdminAuthenticatedRedirectsRoute
   '/admin/_authenticated/reviews': typeof AdminAuthenticatedReviewsRoute
   '/admin/_authenticated/team': typeof AdminAuthenticatedTeamRoute
@@ -391,6 +401,7 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/business'
     | '/admin/media'
+    | '/admin/notifications'
     | '/admin/redirects'
     | '/admin/reviews'
     | '/admin/team'
@@ -429,6 +440,7 @@ export interface FileRouteTypes {
     | '/admin/activity'
     | '/admin/business'
     | '/admin/media'
+    | '/admin/notifications'
     | '/admin/redirects'
     | '/admin/reviews'
     | '/admin/team'
@@ -468,6 +480,7 @@ export interface FileRouteTypes {
     | '/admin/_authenticated/activity'
     | '/admin/_authenticated/business'
     | '/admin/_authenticated/media'
+    | '/admin/_authenticated/notifications'
     | '/admin/_authenticated/redirects'
     | '/admin/_authenticated/reviews'
     | '/admin/_authenticated/team'
@@ -639,6 +652,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthenticatedRedirectsRouteImport
       parentRoute: typeof AdminAuthenticatedRouteRoute
     }
+    '/admin/_authenticated/notifications': {
+      id: '/admin/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AdminAuthenticatedNotificationsRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
     '/admin/_authenticated/media': {
       id: '/admin/_authenticated/media'
       path: '/media'
@@ -772,6 +792,7 @@ interface AdminAuthenticatedRouteRouteChildren {
   AdminAuthenticatedActivityRoute: typeof AdminAuthenticatedActivityRoute
   AdminAuthenticatedBusinessRoute: typeof AdminAuthenticatedBusinessRoute
   AdminAuthenticatedMediaRoute: typeof AdminAuthenticatedMediaRoute
+  AdminAuthenticatedNotificationsRoute: typeof AdminAuthenticatedNotificationsRoute
   AdminAuthenticatedRedirectsRoute: typeof AdminAuthenticatedRedirectsRoute
   AdminAuthenticatedReviewsRoute: typeof AdminAuthenticatedReviewsRoute
   AdminAuthenticatedTeamRoute: typeof AdminAuthenticatedTeamRoute
@@ -790,6 +811,7 @@ const AdminAuthenticatedRouteRouteChildren: AdminAuthenticatedRouteRouteChildren
     AdminAuthenticatedActivityRoute: AdminAuthenticatedActivityRoute,
     AdminAuthenticatedBusinessRoute: AdminAuthenticatedBusinessRoute,
     AdminAuthenticatedMediaRoute: AdminAuthenticatedMediaRoute,
+    AdminAuthenticatedNotificationsRoute: AdminAuthenticatedNotificationsRoute,
     AdminAuthenticatedRedirectsRoute: AdminAuthenticatedRedirectsRoute,
     AdminAuthenticatedReviewsRoute: AdminAuthenticatedReviewsRoute,
     AdminAuthenticatedTeamRoute: AdminAuthenticatedTeamRoute,

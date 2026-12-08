@@ -4,6 +4,7 @@ import {
 	IconFileText,
 	IconHistory,
 	IconInbox,
+	IconMail,
 	IconMapPin,
 	IconMessageStar,
 	IconNews,
@@ -33,6 +34,9 @@ export const sidebarGroups: SidebarGroup[] = [
 	},
 	{
 		title: "Settings",
-		items: [{ title: "Team", url: "/admin/team", icon: IconUsers, permission: { team: ["manage"] } }],
+		items: [
+			{ title: "Notifications", url: "/admin/notifications", icon: IconMail, permission: { team: ["manage"] } },
+			{ title: "Team", url: "/admin/team", icon: IconUsers, permission: { team: ["manage"] } },
+		],
 	},
 ];
