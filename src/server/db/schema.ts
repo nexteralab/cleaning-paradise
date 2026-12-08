@@ -112,6 +112,7 @@ export const posts = sqliteTable("posts", {
 	metaDescription: text("meta_description"),
 	ogImage: text("og_image").notNull().default(""),
 	noindex: integer("noindex", { mode: "boolean" }).notNull().default(false),
+	jsonLd: text("json_ld", { mode: "json" }).$type<Record<string, unknown>[]>().notNull().default([]),
 	readTimeMinutes: integer("read_time_minutes"),
 	published: integer("published", { mode: "boolean" }).notNull().default(false),
 	publishedAt: text("published_at"),

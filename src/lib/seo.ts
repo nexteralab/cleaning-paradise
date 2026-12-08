@@ -1,9 +1,7 @@
-import { SITE } from "@/lib/schema";
+import { SITE, abs } from "@/lib/schema";
 import type { SiteCms } from "@/server/content";
 
 type OgImage = { url: string; alt?: string; width?: number; height?: number };
-
-const abs = (u: string) => (u.startsWith("http") ? u : SITE + u);
 
 /** Lo del CMS que carga el layout _site (SEO por página + negocio), para el head() de cada ruta. */
 export function siteCms(match: { context: unknown }): SiteCms | undefined {

@@ -1,3 +1,4 @@
+import type { Json } from "@/server/content";
 // Blog data layer — posts viven en D1 (tabla `posts`, ver migrations/0001_posts.sql).
 // Los iconos de categoría no son serializables, así que viven aquí como mapa.
 import {
@@ -32,6 +33,7 @@ export type Post = {
 	cover_alt: string;
 	og_image: string;
 	noindex: boolean;
+	json_ld: { [k: string]: Json }[];
 	created_at: string;
 	updated_at: string;
 };
@@ -72,7 +74,7 @@ export function formatDate(iso: string | null): string {
 // --- D1 -------------------------------------------------------------------
 // SQLite no tiene arrays ni boolean: tags es JSON en TEXT, published es 0/1.
 
-type Row = Omit<Post, "tags" | "published" | "noindex"> & { tags: string; published: number; noindex: number };
+type Row = Omit<Post, "tags" | "published" | "noindex" | "json_ld"> & { tags: string; published: number; noindex: number; json_ld: string };
 
 function toPost(row: Row): Post {
 	return {
@@ -80,6 +82,7 @@ function toPost(row: Row): Post {
 		tags: JSON.parse(row.tags || "[]") as string[],
 		published: row.published === 1,
 		noindex: row.noindex === 1,
+		json_ld: JSON.parse(row.json_ld || "[]") as Post["json_ld"],
 	};
 }
 

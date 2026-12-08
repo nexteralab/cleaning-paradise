@@ -7,6 +7,9 @@ export const FOUNDER_ID = `${SITE}/#founder`;
 
 type Crumb = { name: string; path: string };
 
+/** URL absoluta: las rutas del sitio ("/img/x.jpg") llevan el dominio; las externas quedan igual. */
+export const abs = (u: string) => (u.startsWith("http") ? u : SITE + u);
+
 export const graph = (nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 
 export function webPageNode(
@@ -23,7 +26,7 @@ export function webPageNode(
 		about: { "@id": BUSINESS_ID },
 		inLanguage: "en-US",
 		breadcrumb: { "@id": `${url}#breadcrumb` },
-		...(o.image && { primaryImageOfPage: { "@type": "ImageObject", url: `${SITE}${o.image}` } }),
+		...(o.image && { primaryImageOfPage: { "@type": "ImageObject", url: abs(o.image) } }),
 		...(o.mainEntity && { mainEntity: { "@id": o.mainEntity } }),
 	};
 }

@@ -95,6 +95,7 @@ export const postInput = z.object({
 	seoDescription: seoFields.shape.seoDescription,
 	ogImage: seoFields.shape.ogImage,
 	noindex: seoFields.shape.noindex,
+	jsonLd: jsonLdText,
 });
 export type PostInput = z.infer<typeof postInput>;
 

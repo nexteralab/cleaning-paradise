@@ -4,6 +4,8 @@ import { categoryIcon, formatDate, CATEGORIES, cardCover } from "@/lib/blog";
 import { getBlogCards } from "@/features/blog/posts";
 import { seo, siteCms } from "@/lib/seo";
 import { STATIC_PAGES } from "@/lib/site-pages";
+import JsonLd from "@/components/JsonLd";
+import { SITE, BUSINESS_ID, graph, webPageNode, breadcrumbNode, itemListNode } from "@/lib/schema";
 
 export const Route = createFileRoute("/_site/blog/")({
 	validateSearch: (search: Record<string, unknown>): { category?: string } =>
@@ -22,6 +24,7 @@ function BlogPage() {
 
 	return (
 		<div className="relative w-full overflow-x-clip">
+			<JsonLd data={blogJsonLd(all)} />
 			{/* HERO: Giant Display Text */}
 			<section className="bg-white px-6 pb-20 pt-[120px] md:px-10">
 				<div className="mx-auto max-w-[1360px]">
@@ -144,4 +147,24 @@ function BlogPage() {
 			</section>
 		</div>
 	);
+}
+
+// CollectionPage + Blog (los BlogPosting apuntan a #blog) + lista de artículos.
+function blogJsonLd(posts: { slug: string; title: string }[]) {
+	const url = `${SITE}/blog`;
+	const { title, description } = STATIC_PAGES["/blog"];
+	return graph([
+		webPageNode(url, { type: "CollectionPage", title, description: description ?? "", mainEntity: `${url}#blog` }),
+		breadcrumbNode(url, [{ name: "Blog", path: "/blog" }]),
+		{
+			"@type": "Blog",
+			"@id": `${url}#blog`,
+			name: "Cleaning Paradise Blog",
+			url,
+			publisher: { "@id": BUSINESS_ID },
+			inLanguage: "en-US",
+			blogPost: posts.map((p) => ({ "@id": `${SITE}/blog/${p.slug}#article` })),
+		},
+		itemListNode(url, posts.map((p) => ({ name: p.title, path: `/blog/${p.slug}` }))),
+	]);
 }

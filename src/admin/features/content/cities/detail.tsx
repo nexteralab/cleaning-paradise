@@ -16,6 +16,7 @@ import { ImageField } from "../components/image-field";
 import { RevisionHistory } from "../components/revision-history";
 import { useCityQuery, usePagesQuery, useSaveCityMutation } from "../hooks/use-content";
 import type { CityDetail, PageRow } from "../interfaces/content";
+import { SchemaSummary } from "../components/schema-summary";
 import { PageSeoPanel } from "../pages/components/page-seo-panel";
 import { cityWithOverrides } from "@/features/locations/city";
 import type { Location } from "@/features/locations/locations-data";
@@ -235,7 +236,7 @@ function CityForm({ city, page }: { city: CityDetail; page: PageRow }) {
 							<CardDescription>How the page shows up on Google and when shared. Saved on its own.</CardDescription>
 						</CardHeader>
 						<CardContent>
-							<PageSeoPanel key={page.updatedAt ?? "new"} page={page} inline autoSchema={<SchemaSummary slug={city.slug} loc={cityWithOverrides(city.slug, live as never)!} />} />
+							<PageSeoPanel key={page.updatedAt ?? "new"} page={page} inline autoSchema={<CitySchema slug={city.slug} loc={cityWithOverrides(city.slug, live as never)!} />} />
 						</CardContent>
 					</Card>
 					<Card id="history" className="scroll-mt-20">
@@ -364,7 +365,7 @@ function CityReviews({ control, disabled }: { control: Control<CityInput>; disab
 }
 
 /** Lo que la página de la ciudad ya le envía a Google (cityJsonLd), en palabras. El código, plegado. */
-function SchemaSummary({ slug, loc }: { slug: string; loc: Location }) {
+function CitySchema({ slug, loc }: { slug: string; loc: Location }) {
 	const hoods = loc.hoods.split("·").map((h) => h.trim()).filter(Boolean);
 	const rows: [string, string][] = [
 		["Page", loc.metaTitle],
@@ -376,22 +377,5 @@ function SchemaSummary({ slug, loc }: { slug: string; loc: Location }) {
 		["Questions", `${loc.faqs.length} from the Questions section`],
 		["Business", "Name, address, phone, hours and rating, from Business info (every page)"],
 	];
-	return (
-		<div className="space-y-2 rounded-md border p-3">
-			<div className="text-sm font-medium">Schema the page already sends</div>
-			<p className="text-sm text-muted-foreground">Built from this city's text, nothing to fill in. It updates when you edit the fields above.</p>
-			<dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[140px_minmax(0,1fr)]">
-				{rows.map(([k, v]) => (
-					<div key={k} className="contents">
-						<dt className="text-muted-foreground">{k}</dt>
-						<dd className="min-w-0">{v}</dd>
-					</div>
-				))}
-			</dl>
-			<details>
-				<summary className="cursor-pointer text-xs text-primary">View code</summary>
-				<pre className="mt-2 max-h-80 overflow-y-auto rounded bg-muted p-3 font-mono text-xs break-all whitespace-pre-wrap">{JSON.stringify(cityJsonLd(slug, loc, true), null, 2)}</pre>
-			</details>
-		</div>
-	);
+	return <SchemaSummary rows={rows} code={cityJsonLd(slug, loc, true)} note="Built from this city's text, nothing to fill in. It updates when you edit the fields above." />;
 }

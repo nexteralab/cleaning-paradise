@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Calendar, Clock, User } from "lucide-react";
 import { categoryIcon, formatDate, cardCover } from "@/lib/blog";
 import JsonLd from "@/components/JsonLd";
 import { getBlogPost } from "@/features/blog/posts";
-import { SITE as base } from "@/lib/schema";
+import { postJsonLd } from "@/features/blog/post-schema";
 import { seo } from "@/lib/seo";
 
 export const Route = createFileRoute("/_site/blog/$slug")({
@@ -16,13 +16,21 @@ export const Route = createFileRoute("/_site/blog/$slug")({
 		if (!loaderData) return {};
 		const { post } = loaderData;
 		const image = post.og_image || post.cover_url;
-		return seo({
+		const head = seo({
 			title: post.meta_title || `${post.title} | Cleaning Paradise Blog`,
 			description: post.meta_description || post.lead,
 			path: `/blog/${params.slug}`,
 			robots: post.noindex ? "noindex, follow" : undefined,
 			og: { type: "article", ...(image ? { image: { url: image, alt: post.cover_alt || post.title } } : {}) },
 		});
+		// Open Graph de artículo: fecha y sección en las vistas previas (Facebook, LinkedIn, Slack…).
+		head.meta.push(
+			...(post.published_at ? [{ property: "article:published_time", content: post.published_at }] : []),
+			{ property: "article:modified_time", content: post.updated_at },
+			{ property: "article:section", content: post.category },
+			// ponytail: sin article:tag — TanStack deduplica meta por property y quedaría solo el último; los tags van en keywords del JSON-LD.
+		);
+		return head;
 	},
 	component: BlogPostPage,
 });
@@ -35,15 +43,18 @@ function BlogPostPage() {
 	return (
 		<div className="relative w-full overflow-x-clip">
 			<JsonLd
-				data={{
-					"@context": "https://schema.org",
-					"@type": "BreadcrumbList",
-					itemListElement: [
-						{ "@type": "ListItem", position: 1, name: "Home", item: base },
-						{ "@type": "ListItem", position: 2, name: "Blog", item: `${base}/blog` },
-						{ "@type": "ListItem", position: 3, name: post.title },
-					],
-				}}
+				data={postJsonLd({
+					...post,
+					seoTitle: post.meta_title,
+					seoDescription: post.meta_description,
+					coverUrl: post.cover_url,
+					coverAlt: post.cover_alt,
+					ogImage: post.og_image,
+					readTimeMinutes: post.read_time_minutes,
+					publishedAt: post.published_at,
+					updatedAt: post.updated_at,
+					jsonLd: post.json_ld,
+				})}
 			/>
 			{/* HERO IMAGE */}
 			<section className="px-6 pt-6">
@@ -181,3 +192,4 @@ function BlogPostPage() {
 		</div>
 	);
 }
+

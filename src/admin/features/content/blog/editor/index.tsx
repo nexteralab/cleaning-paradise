@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useFormContext, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { Link } from "@tanstack/react-router";
@@ -19,6 +19,10 @@ import { ErrorBanner } from "../../components/error-banner";
 import { ImageField } from "../../components/image-field";
 import { RevisionHistory } from "../../components/revision-history";
 import { SeoFields } from "../../components/seo-fields";
+import { SchemaSummary } from "../../components/schema-summary";
+import { Badge } from "@/admin/components/ui/badge";
+import { parseJsonLd } from "@/lib/content";
+import { authorIsBusiness, postJsonLd } from "@/features/blog/post-schema";
 import { useDeletePostMutation, usePostQuery, useSavePostMutation } from "../../hooks/use-content";
 import type { Post } from "../../interfaces/content";
 import { BodyEditor } from "./body-editor";
@@ -48,6 +52,7 @@ const EMPTY: FormIn = {
 	seoDescription: "",
 	ogImage: "",
 	noindex: false,
+	jsonLd: "",
 };
 
 const toForm = (p: Post): FormIn => ({
@@ -70,6 +75,7 @@ const toForm = (p: Post): FormIn => ({
 	seoDescription: p.metaDescription ?? "",
 	ogImage: p.ogImage,
 	noindex: p.noindex,
+	jsonLd: p.jsonLd.length ? JSON.stringify(p.jsonLd, null, 2) : "",
 });
 
 /** ~200 palabras por minuto, para sugerir el tiempo de lectura. */
@@ -371,7 +377,7 @@ export default function PostEditor({ postId }: { postId?: string }) {
 						<CardHeader>
 							<CardTitle>Google & sharing</CardTitle>
 						</CardHeader>
-						<CardContent>
+						<CardContent className="space-y-4">
 							<SeoFields
 								path={`/blog/${form.getValues("slug") || "…"}`}
 								defaultTitle={`${title || "Post title"} | Cleaning Paradise Blog`}
@@ -379,6 +385,8 @@ export default function PostEditor({ postId }: { postId?: string }) {
 								disabled={busy}
 								technical={technical}
 							/>
+							<PostSchema updatedAt={saved?.updatedAt} />
+							{technical && <ExtraSchemaField disabled={busy} />}
 						</CardContent>
 					</Card>
 
@@ -416,5 +424,73 @@ export default function PostEditor({ postId }: { postId?: string }) {
 				/>
 			</form>
 		</Form>
+	);
+}
+
+/** Lo que el post ya le envía a Google (postJsonLd), en vivo con lo que hay en el formulario. */
+function PostSchema({ updatedAt }: { updatedAt?: string }) {
+	const v = useWatch({ control: useFormContext<FormIn>().control }) as FormIn;
+	const extra = parseJsonLd(v.jsonLd ?? "");
+	const p = {
+		slug: v.slug || "…",
+		title: v.title || "Post title",
+		seoTitle: v.seoTitle,
+		seoDescription: v.seoDescription,
+		lead: v.lead ?? "",
+		coverUrl: v.coverUrl,
+		coverAlt: v.coverAlt,
+		ogImage: v.ogImage,
+		author: v.author ?? "",
+		category: v.category ?? "",
+		tags: v.tags ?? [],
+		readTimeMinutes: v.readTimeMinutes,
+		publishedAt: v.publishedAt,
+		updatedAt,
+		jsonLd: extra.ok ? extra.value : [],
+	};
+	const rows: [string, string][] = [
+		["Article", p.title],
+		["Breadcrumbs", `Blog › ${p.title}`],
+		["Author", authorIsBusiness(p.author) ? "Cleaning Paradise (the business)" : `${p.author}, of Cleaning Paradise`],
+		["Image", p.ogImage ? "Social share image" : p.coverUrl ? "Cover image" : "None — add a cover"],
+		["Dates", p.publishedAt ? "Published and last edited" : "Set when you publish"],
+		["Section", p.category],
+		["Keywords", p.tags.join(" · ") || "None — add tags"],
+		["Business", "Name, address, phone and hours, from Business info (every page)"],
+	];
+	return <SchemaSummary rows={rows} code={postJsonLd(p)} note="Built from this post, nothing to fill in. It updates as you edit." />;
+}
+
+const JSONLD_EXAMPLE = `[
+  {
+    "@type": "HowTo",
+    "name": "How to clean an oven",
+    "step": [{ "@type": "HowToStep", "text": "Remove the racks." }]
+  }
+]`;
+
+function ExtraSchemaField({ disabled }: { disabled: boolean }) {
+	return (
+		<div className="space-y-2 rounded-md border p-3">
+			<div className="flex items-center gap-2 text-sm font-medium">
+				Extra schema (JSON-LD) <Badge variant="outline" className="font-normal">Admin only</Badge>
+			</div>
+			<p className="text-sm text-muted-foreground">
+				Added to the post's own schema. Use it for things the post doesn't describe yet (a HowTo, a Video, FAQs written in the body).{" "}
+				<code>@context</code> is added for you.
+			</p>
+			<FormField
+				name="jsonLd"
+				render={({ field }) => (
+					<FormItem>
+						<FormControl>
+							<Textarea rows={10} spellCheck={false} className="font-mono text-xs" placeholder={JSONLD_EXAMPLE} disabled={disabled} {...field} />
+						</FormControl>
+						<FormDescription>An object or an array of objects, each with an "@type". Test it at search.google.com/test/rich-results.</FormDescription>
+						<FormMessage />
+					</FormItem>
+				)}
+			/>
+		</div>
 	);
 }

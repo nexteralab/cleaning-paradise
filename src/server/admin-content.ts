@@ -200,6 +200,7 @@ const liveUrl = (p: Pick<PostRow, "slug" | "published">) => (p.published ? `/blo
 function toPostValues(d: z.infer<typeof postInput>) {
 	return {
 		title: d.title,
+	const jsonLd = parseJsonLd(d.jsonLd);
 		slug: d.slug,
 		kicker: d.kicker,
 		category: d.category,
@@ -221,6 +222,7 @@ function toPostValues(d: z.infer<typeof postInput>) {
 		noindex: d.noindex,
 	};
 }
+		jsonLd: jsonLd.ok ? jsonLd.value : [],
 
 /** Publicar (o mover algo publicado) exige content.publish. Guardar borradores, solo edit. */
 function assertPublish(c: C, published: boolean, before?: PostRow) {
@@ -262,7 +264,7 @@ async function assertSlugFree(slug: string, id?: string) {
 
 adminContent.post("/posts", edit, async (c) => {
 	const d = await body(c, postInput);
-	if (!isTechnical(c)) d.noindex = false;
+	if (!isTechnical(c)) Object.assign(d, { noindex: false, jsonLd: "" });
 	assertPublish(c, d.status === "published");
 	await assertSlugFree(d.slug);
 	const [row] = await db()
@@ -278,10 +280,12 @@ adminContent.put("/posts/:id", edit, async (c) => {
 	const before = await db().query.posts.findFirst({ where: eq(posts.id, id) });
 	if (!before) throw new HTTPException(404, { message: "Post not found" });
 	const d = await body(c, postInput);
-	if (!isTechnical(c)) d.noindex = before.noindex;
+	const values = toPostValues(d);
+	// Sin permiso técnico, noindex y JSON-LD quedan como estaban (aunque el cliente mande otra cosa).
+	if (!isTechnical(c)) Object.assign(values, { noindex: before.noindex, jsonLd: before.jsonLd });
 	assertPublish(c, d.status === "published", before);
 	await assertSlugFree(d.slug, id);
-	const [row] = await db().update(posts).set({ ...toPostValues(d), ...stamp(c.var.actor) }).where(eq(posts.id, id)).returning();
+	const [row] = await db().update(posts).set({ ...values, ...stamp(c.var.actor) }).where(eq(posts.id, id)).returning();
 	const from = liveUrl(before);
 	const to = liveUrl(row!);
 	if (from && to && from !== to) await slugMoved(from, to, c.var.actor);
@@ -545,3 +549,5 @@ adminContent.post("/revisions/:id/restore", edit, async (c) => {
 
 	throw new HTTPException(400, { message: "Only pages, posts, cities and business info can be restored" });
 });
+				// Revisiones de antes de 0017 no traen jsonLd.
+				jsonLd: isTechnical(c) ? (old.jsonLd ?? []) : before.jsonLd,
