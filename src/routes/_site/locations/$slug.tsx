@@ -3,11 +3,10 @@ import { seo, siteCms } from "@/lib/seo";
 import { loadPageContent } from "@/features/site/site-cms";
 import { getCityPosts } from "@/features/locations/city-posts";
 import JsonLd from "@/components/JsonLd";
-import { SITE, BUSINESS_ID, graph, webPageNode, breadcrumbNode, faqNode } from "@/lib/schema";
 import { locations } from "@/features/locations/locations-data";
 import { cityWithOverrides } from "@/features/locations/city";
+import { cityJsonLd } from "@/features/locations/city-schema";
 import { PageBlocks } from "@/features/site/blocks/page-blocks";
-import { CITY_SERVICES } from "@/features/site/blocks/city";
 import { defaultBlocks, type BuilderPath } from "@/lib/page-blocks";
 
 export const Route = createFileRoute("/_site/locations/$slug")({
@@ -35,7 +34,7 @@ export const Route = createFileRoute("/_site/locations/$slug")({
 	component: LocationPage,
 });
 
-// CMS › Pages › <ciudad> › Edit page: secciones (Sections) + textos de la ciudad (City text).
+// Textos de la ciudad: CMS › Cities › <ciudad>.
 function LocationPage() {
 	const { slug } = Route.useParams();
 	const { blogPosts, city, blocks: saved } = Route.useLoaderData();
@@ -44,60 +43,10 @@ function LocationPage() {
 	const blocks = saved ?? defaultBlocks(`/locations/${slug}` as BuilderPath);
 	const showFaq = blocks.some((b) => b.type === "cityFaq" && !b.hidden);
 
-	const url = `${SITE}/locations/${slug}`;
-	const hoods = loc.hoods.split("·").map((h) => h.trim());
-
 	return (
 		<div className="relative w-full overflow-x-clip">
 			<JsonLd
-				data={graph([
-					webPageNode(url, {
-						title: loc.metaTitle,
-						description: loc.metaDescription,
-						image: loc.after,
-						mainEntity: `${url}#service`,
-					}),
-					breadcrumbNode(url, [
-						{ name: "Locations", path: "/locations" },
-						{ name: loc.name, path: `/locations/${slug}` },
-					]),
-					{
-						"@type": "Service",
-						"@id": `${url}#service`,
-						name: `House Cleaning in ${loc.name}, WA`,
-						serviceType: "House cleaning",
-						description: loc.blurb,
-						url,
-						provider: { "@id": BUSINESS_ID },
-						areaServed: [
-							{ "@type": "City", name: `${loc.name}, WA` },
-							...hoods.map((n) => ({
-								"@type": "Place",
-								name: `${n}, ${loc.name}, WA`,
-								containedInPlace: { "@type": "City", name: `${loc.name}, WA` },
-							})),
-						],
-						hasOfferCatalog: {
-							"@type": "OfferCatalog",
-							name: "Cleaning services",
-							itemListElement: CITY_SERVICES.map((s) => ({
-								"@type": "Offer",
-								itemOffered: { "@type": "Service", "@id": `${SITE}${s.href}#service`, name: s.title },
-							})),
-						},
-					},
-					...[
-						[loc.before, loc.beforeAlt],
-						[loc.after, loc.afterAlt],
-					].map(([src, caption]) => ({
-						"@type": "ImageObject",
-						contentUrl: `${SITE}${src}`,
-						caption,
-						contentLocation: { "@type": "City", name: `${loc.name}, WA` },
-					})),
-					// FAQ en el schema solo si la sección de preguntas se ve.
-					...(showFaq ? [faqNode(url, loc.faqs)] : []),
-				])}
+				data={cityJsonLd(slug, loc, showFaq)}
 			/>
 			<PageBlocks blocks={blocks} data={{ faqs: [], city: loc, posts: blogPosts }} />
 		</div>

@@ -58,7 +58,7 @@ export const DEFAULT_LAYOUTS = {
 	...(Object.fromEntries(
 		Object.keys(locations).map((slug) => [
 			`/locations/${slug}`,
-			[L("cityHero"), L("cityStats"), L("cityServices"), L("cityLocal"), L("whyChooseUs"), L("cityFaq"), L("cityAreas"), L("cityBlog")],
+			[L("cityHero"), L("cityStats"), L("cityServices"), L("cityLocal"), L("whyChooseUs"), L("cityReviews"), L("cityFaq"), L("cityAreas"), L("cityBlog")],
 		]),
 	) as Record<`/locations/${string}`, LayoutEntry[]>),
 	// Las 6 páginas de servicio comparten secciones; cada una arranca con sus textos.

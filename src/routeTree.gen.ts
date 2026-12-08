@@ -37,8 +37,10 @@ import { Route as SiteCleaningServicesInWaChecklistsRouteImport } from './routes
 import { Route as SiteCleaningServicesInWaSlugRouteImport } from './routes/_site/cleaning-services-in-wa/$slug'
 import { Route as SiteBlogSlugRouteImport } from './routes/_site/blog/$slug'
 import { Route as AdminAuthenticatedPagesIndexRouteImport } from './routes/admin/_authenticated/pages/index'
+import { Route as AdminAuthenticatedCitiesIndexRouteImport } from './routes/admin/_authenticated/cities/index'
 import { Route as AdminAuthenticatedBlogIndexRouteImport } from './routes/admin/_authenticated/blog/index'
 import { Route as AdminAuthenticatedPagesEditRouteImport } from './routes/admin/_authenticated/pages/edit'
+import { Route as AdminAuthenticatedCitiesSlugRouteImport } from './routes/admin/_authenticated/cities/$slug'
 import { Route as AdminAuthenticatedBlogNewRouteImport } from './routes/admin/_authenticated/blog/new'
 import { Route as AdminAuthenticatedBlogPostIdRouteImport } from './routes/admin/_authenticated/blog/$postId'
 import { Route as SiteCleaningServicesInWaStandardCleaningStandardChecklistRouteImport } from './routes/_site/cleaning-services-in-wa/standard-cleaning/standard-checklist'
@@ -192,6 +194,12 @@ const AdminAuthenticatedPagesIndexRoute =
     path: '/pages/',
     getParentRoute: () => AdminAuthenticatedRouteRoute,
   } as any)
+const AdminAuthenticatedCitiesIndexRoute =
+  AdminAuthenticatedCitiesIndexRouteImport.update({
+    id: '/cities/',
+    path: '/cities/',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
 const AdminAuthenticatedBlogIndexRoute =
   AdminAuthenticatedBlogIndexRouteImport.update({
     id: '/blog/',
@@ -202,6 +210,12 @@ const AdminAuthenticatedPagesEditRoute =
   AdminAuthenticatedPagesEditRouteImport.update({
     id: '/pages/edit',
     path: '/pages/edit',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
+const AdminAuthenticatedCitiesSlugRoute =
+  AdminAuthenticatedCitiesSlugRouteImport.update({
+    id: '/cities/$slug',
+    path: '/cities/$slug',
     getParentRoute: () => AdminAuthenticatedRouteRoute,
   } as any)
 const AdminAuthenticatedBlogNewRoute =
@@ -273,8 +287,10 @@ export interface FileRoutesByFullPath {
   '/cleaning-services-in-wa/standard-cleaning/standard-checklist': typeof SiteCleaningServicesInWaStandardCleaningStandardChecklistRoute
   '/admin/blog/$postId': typeof AdminAuthenticatedBlogPostIdRoute
   '/admin/blog/new': typeof AdminAuthenticatedBlogNewRoute
+  '/admin/cities/$slug': typeof AdminAuthenticatedCitiesSlugRoute
   '/admin/pages/edit': typeof AdminAuthenticatedPagesEditRoute
   '/admin/blog/': typeof AdminAuthenticatedBlogIndexRoute
+  '/admin/cities/': typeof AdminAuthenticatedCitiesIndexRoute
   '/admin/pages/': typeof AdminAuthenticatedPagesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -308,8 +324,10 @@ export interface FileRoutesByTo {
   '/cleaning-services-in-wa/standard-cleaning/standard-checklist': typeof SiteCleaningServicesInWaStandardCleaningStandardChecklistRoute
   '/admin/blog/$postId': typeof AdminAuthenticatedBlogPostIdRoute
   '/admin/blog/new': typeof AdminAuthenticatedBlogNewRoute
+  '/admin/cities/$slug': typeof AdminAuthenticatedCitiesSlugRoute
   '/admin/pages/edit': typeof AdminAuthenticatedPagesEditRoute
   '/admin/blog': typeof AdminAuthenticatedBlogIndexRoute
+  '/admin/cities': typeof AdminAuthenticatedCitiesIndexRoute
   '/admin/pages': typeof AdminAuthenticatedPagesIndexRoute
 }
 export interface FileRoutesById {
@@ -347,8 +365,10 @@ export interface FileRoutesById {
   '/_site/cleaning-services-in-wa/standard-cleaning/standard-checklist': typeof SiteCleaningServicesInWaStandardCleaningStandardChecklistRoute
   '/admin/_authenticated/blog/$postId': typeof AdminAuthenticatedBlogPostIdRoute
   '/admin/_authenticated/blog/new': typeof AdminAuthenticatedBlogNewRoute
+  '/admin/_authenticated/cities/$slug': typeof AdminAuthenticatedCitiesSlugRoute
   '/admin/_authenticated/pages/edit': typeof AdminAuthenticatedPagesEditRoute
   '/admin/_authenticated/blog/': typeof AdminAuthenticatedBlogIndexRoute
+  '/admin/_authenticated/cities/': typeof AdminAuthenticatedCitiesIndexRoute
   '/admin/_authenticated/pages/': typeof AdminAuthenticatedPagesIndexRoute
 }
 export interface FileRouteTypes {
@@ -385,8 +405,10 @@ export interface FileRouteTypes {
     | '/cleaning-services-in-wa/standard-cleaning/standard-checklist'
     | '/admin/blog/$postId'
     | '/admin/blog/new'
+    | '/admin/cities/$slug'
     | '/admin/pages/edit'
     | '/admin/blog/'
+    | '/admin/cities/'
     | '/admin/pages/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -420,8 +442,10 @@ export interface FileRouteTypes {
     | '/cleaning-services-in-wa/standard-cleaning/standard-checklist'
     | '/admin/blog/$postId'
     | '/admin/blog/new'
+    | '/admin/cities/$slug'
     | '/admin/pages/edit'
     | '/admin/blog'
+    | '/admin/cities'
     | '/admin/pages'
   id:
     | '__root__'
@@ -458,8 +482,10 @@ export interface FileRouteTypes {
     | '/_site/cleaning-services-in-wa/standard-cleaning/standard-checklist'
     | '/admin/_authenticated/blog/$postId'
     | '/admin/_authenticated/blog/new'
+    | '/admin/_authenticated/cities/$slug'
     | '/admin/_authenticated/pages/edit'
     | '/admin/_authenticated/blog/'
+    | '/admin/_authenticated/cities/'
     | '/admin/_authenticated/pages/'
   fileRoutesById: FileRoutesById
 }
@@ -669,6 +695,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthenticatedPagesIndexRouteImport
       parentRoute: typeof AdminAuthenticatedRouteRoute
     }
+    '/admin/_authenticated/cities/': {
+      id: '/admin/_authenticated/cities/'
+      path: '/cities'
+      fullPath: '/admin/cities/'
+      preLoaderRoute: typeof AdminAuthenticatedCitiesIndexRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
     '/admin/_authenticated/blog/': {
       id: '/admin/_authenticated/blog/'
       path: '/blog'
@@ -681,6 +714,13 @@ declare module '@tanstack/react-router' {
       path: '/pages/edit'
       fullPath: '/admin/pages/edit'
       preLoaderRoute: typeof AdminAuthenticatedPagesEditRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
+    '/admin/_authenticated/cities/$slug': {
+      id: '/admin/_authenticated/cities/$slug'
+      path: '/cities/$slug'
+      fullPath: '/admin/cities/$slug'
+      preLoaderRoute: typeof AdminAuthenticatedCitiesSlugRouteImport
       parentRoute: typeof AdminAuthenticatedRouteRoute
     }
     '/admin/_authenticated/blog/new': {
@@ -738,8 +778,10 @@ interface AdminAuthenticatedRouteRouteChildren {
   AdminAuthenticatedIndexRoute: typeof AdminAuthenticatedIndexRoute
   AdminAuthenticatedBlogPostIdRoute: typeof AdminAuthenticatedBlogPostIdRoute
   AdminAuthenticatedBlogNewRoute: typeof AdminAuthenticatedBlogNewRoute
+  AdminAuthenticatedCitiesSlugRoute: typeof AdminAuthenticatedCitiesSlugRoute
   AdminAuthenticatedPagesEditRoute: typeof AdminAuthenticatedPagesEditRoute
   AdminAuthenticatedBlogIndexRoute: typeof AdminAuthenticatedBlogIndexRoute
+  AdminAuthenticatedCitiesIndexRoute: typeof AdminAuthenticatedCitiesIndexRoute
   AdminAuthenticatedPagesIndexRoute: typeof AdminAuthenticatedPagesIndexRoute
 }
 
@@ -754,8 +796,10 @@ const AdminAuthenticatedRouteRouteChildren: AdminAuthenticatedRouteRouteChildren
     AdminAuthenticatedIndexRoute: AdminAuthenticatedIndexRoute,
     AdminAuthenticatedBlogPostIdRoute: AdminAuthenticatedBlogPostIdRoute,
     AdminAuthenticatedBlogNewRoute: AdminAuthenticatedBlogNewRoute,
+    AdminAuthenticatedCitiesSlugRoute: AdminAuthenticatedCitiesSlugRoute,
     AdminAuthenticatedPagesEditRoute: AdminAuthenticatedPagesEditRoute,
     AdminAuthenticatedBlogIndexRoute: AdminAuthenticatedBlogIndexRoute,
+    AdminAuthenticatedCitiesIndexRoute: AdminAuthenticatedCitiesIndexRoute,
     AdminAuthenticatedPagesIndexRoute: AdminAuthenticatedPagesIndexRoute,
   }
 

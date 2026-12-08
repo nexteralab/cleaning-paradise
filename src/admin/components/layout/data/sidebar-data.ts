@@ -4,6 +4,7 @@ import {
 	IconFileText,
 	IconHistory,
 	IconInbox,
+	IconMapPin,
 	IconMessageStar,
 	IconNews,
 	IconPhoto,
@@ -21,6 +22,7 @@ export const sidebarGroups: SidebarGroup[] = [
 		title: "Website",
 		items: [
 			{ title: "Pages", url: "/admin/pages", icon: IconFileText, permission: { content: ["view"] } },
+			{ title: "Cities", url: "/admin/cities", icon: IconMapPin, permission: { content: ["view"] } },
 			{ title: "Blog", url: "/admin/blog", icon: IconNews, permission: { content: ["view"] } },
 			{ title: "Media", url: "/admin/media", icon: IconPhoto, permission: { content: ["view"] } },
 			{ title: "Business info", url: "/admin/business", icon: IconBuildingStore, permission: { content: ["view"] } },

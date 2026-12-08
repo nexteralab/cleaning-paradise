@@ -31,7 +31,7 @@ export type Location = {
 	metaDescription: string; // meta description, 120-158 chars
 	ogTitle: string; // og:title, must NOT be shared across cities
 	ogDescription: string; // og:description, must NOT be shared across cities
-	heroLead: string; // H1 antes de "{name}, WA"; lleva la keyword principal del Excel
+	heroLead: string; // H1 completo; {city} = nombre de la ciudad. Lleva la keyword principal del Excel
 	intro: string; // párrafo del hero, con keywords secundarias
 	servicesIntro: string; // texto de la sección de servicios
 	whyIntro: string; // intro de WhyChooseUs
@@ -40,9 +40,12 @@ export type Location = {
 	serviceNotes: Record<ServiceSlug, string>; // descripción de cada tarjeta de servicio
 	whyNotes: string[]; // textos de las 6 tarjetas de WhyChooseUs, en el mismo orden
 	faqs: { q: string; a: string }[]; // FAQs propias de la ciudad (sin FAQs compartidas)
+	reviewsTitle: string; // H2 de la sección de reseñas; {city} = nombre de la ciudad
+	reviews: CityReview[]; // reseñas propias (City text › Reviews); vacío = las generales de CMS › Reviews
 };
+export type CityReview = { text: string; name: string; location: string };
 
-export const locations: Record<string, Location> = {
+const CITIES: Record<string, Omit<Location, "reviews" | "reviewsTitle">> = {
 	seattle: {
 		slug: "seattle",
 		name: "Seattle",
@@ -64,7 +67,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "House Cleaning in Seattle, WA | Cleaning Paradise",
 		ogDescription:
 			"Capitol Hill, Ballard, Queen Anne and Fremont homes cleaned by insured local maids. Standard, deep and move-out cleaning from $55/hr.",
-		heroLead: "House Cleaning & Maid Service in",
+		heroLead: "House Cleaning & Maid Service in {city}, WA",
 		intro:
 			"Seattle house cleaning from a local team that knows the city, from Capitol Hill walk-ups and downtown condos to Craftsman homes in Ballard and Queen Anne. Recurring maid service, deep cleans and move-out cleaning, all by insured, background-checked housekeepers.",
 		servicesIntro:
@@ -142,7 +145,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "Maid Service in Bellevue, WA | Cleaning Paradise",
 		ogDescription:
 			"Detail-driven Eastside house cleaning for Downtown, Somerset, Bridle Trails and Newport. Licensed, insured and eco-friendly.",
-		heroLead: "House Cleaning & Maid Service in",
+		heroLead: "House Cleaning & Maid Service in {city}, WA",
 		intro:
 			"House cleaning in Bellevue for luxury homes, Eastside high-rises and busy family households. Our maid service covers Downtown, Somerset, Bridle Trails and Newport with detail-driven recurring visits, deep cleans and move-in / move-out cleaning.",
 		servicesIntro:
@@ -220,7 +223,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "House Cleaners in Kirkland, WA | Cleaning Paradise",
 		ogDescription:
 			"Moss Bay, Juanita, Houghton and Totem Lake cleaning by a 4.9-star local team. Weekly, biweekly or one-time visits.",
-		heroLead: "House Cleaning & Maid Service in",
+		heroLead: "House Cleaning & Maid Service in {city}, WA",
 		intro:
 			"House cleaning in Kirkland for lakeside homes and established neighborhoods. Our maid service covers Moss Bay, Juanita, Houghton and Totem Lake with flexible biweekly and monthly plans made for busy professionals.",
 		servicesIntro:
@@ -299,7 +302,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "House Cleaning in Lynnwood, WA | Cleaning Paradise",
 		ogDescription:
 			"Alderwood, Martha Lake and Mill Creek homes cleaned fast by insured, background-checked housekeepers.",
-		heroLead: "House Cleaning Services in",
+		heroLead: "House Cleaning Services in {city}, WA",
 		intro:
 			"Lynnwood is our home base, so house cleaning here gets our fastest scheduling. Our local cleaners serve Alderwood, Martha Lake and nearby Mill Creek with recurring maid service, deep cleaning, carpet cleaning and move-in / move-out cleans.",
 		servicesIntro:
@@ -377,7 +380,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "Home Cleaning on Mercer Island, WA | Cleaning Paradise",
 		ogDescription:
 			"Eco-conscious cleaning for North End, East Seattle and Mercerwood homes. Licensed, insured, 100% satisfaction guaranteed.",
-		heroLead: "House Cleaning on",
+		heroLead: "House Cleaning on {city}, WA",
 		intro:
 			"House cleaning on Mercer Island for spacious homes and eco-conscious households. Our vetted housekeepers serve North End, East Seattle and Mercerwood with careful recurring visits, deep cleans and move-in / move-out cleaning.",
 		servicesIntro:
@@ -455,7 +458,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "House Cleaning in Shoreline, WA | Cleaning Paradise",
 		ogDescription:
 			"Richmond Beach, Echo Lake and Ridgecrest homes cleaned by your neighbors. Same-week openings, flat hourly pricing.",
-		heroLead: "House Cleaning & Maid Service in",
+		heroLead: "House Cleaning & Maid Service in {city}, WA",
 		intro:
 			"House cleaning in Shoreline, WA for family-friendly neighborhoods just north of Seattle. Our maid service covers Richmond Beach, Echo Lake and Ridgecrest with dependable visits that work around your schedule.",
 		servicesIntro:
@@ -533,7 +536,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "Maid Service in Edmonds, WA | Cleaning Paradise",
 		ogDescription:
 			"Downtown, Seaview and Perrinville homes cleaned minutes from our Lynnwood HQ. Standard, deep, move-in/out and carpet cleaning.",
-		heroLead: "House Cleaning & Maid Service in",
+		heroLead: "House Cleaning & Maid Service in {city}, WA",
 		intro:
 			"House cleaning in Edmonds with a personal, local touch, just minutes from our Lynnwood home base. Our maid service covers Downtown Edmonds, Seaview and Perrinville with meticulous recurring, deep and move-in / move-out cleaning.",
 		servicesIntro:
@@ -612,7 +615,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "House Cleaning in Bothell, WA | Cleaning Paradise",
 		ogDescription:
 			"Canyon Park, North Creek, Queensgate and Downtown Bothell cleaning from $55/hr. Insured, background-checked, 4.9 stars.",
-		heroLead: "House Cleaning Services in",
+		heroLead: "House Cleaning Services in {city}, WA",
 		intro:
 			"House cleaning services in Bothell for family homes and new construction between Seattle and Everett. Our maid service covers Canyon Park, North Creek, Queensgate and Downtown Bothell with recurring and deep cleaning.",
 		servicesIntro:
@@ -691,7 +694,7 @@ export const locations: Record<string, Location> = {
 		ogTitle: "Cleaning Service in Mukilteo, WA | Cleaning Paradise",
 		ogDescription:
 			"Old Town, Harbour Pointe and Japanese Gulch homes cleaned by a trusted Snohomish County team. Book a free quote in minutes.",
-		heroLead: "House Cleaning in",
+		heroLead: "House Cleaning in {city}, WA",
 		intro:
 			"House cleaning in Mukilteo for waterfront homes and quiet bluff neighborhoods north of Edmonds. Our local team serves Old Town, Harbour Pointe and Japanese Gulch with detailed recurring, deep and move-in / move-out cleaning.",
 		servicesIntro:
@@ -749,5 +752,7 @@ export const locations: Record<string, Location> = {
 		],
 	},
 };
+
+export const locations: Record<string, Location> = Object.fromEntries(Object.entries(CITIES).map(([k, l]) => [k, { ...l, reviewsTitle: "What {city} clients say", reviews: [] }]));
 
 export const locationSlugs = Object.keys(locations);

@@ -20,6 +20,7 @@ npm run db -- --command "SELECT ..."      # D1 local   (db:prod = remoto)
 npm run db:migrate                         # migraciones local (db:migrate:prod = remoto)
 npm run cf-typegen       # regenerar tipos de bindings tras tocar wrangler.jsonc
 npm run deploy           # lo corre el usuario, no Claude
+CF_LOCAL=1 npm run dev # con el linter nuevo
 ```
 Secretos locales en `.dev.vars` (`AUTH_SECRET`, `RESEND_API_KEY`, `APP_URL`, `ADMIN_TOKEN`).
 En producción son Secrets del Worker; los `vars` públicos viven en `wrangler.jsonc`.

@@ -139,19 +139,23 @@ export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
 							isOpen ? "border-pink-500" : "border-ink-200"
 						}`}
 					>
-						<button
-							type="button"
-							onClick={() => setOpen(isOpen ? null : i)}
-							className="flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent px-[26px] py-[22px] text-left"
-						>
-							<span className="text-[16.5px] font-semibold text-ink-800">{item.q}</span>
-							<Plus
-								size={20}
-								className={`shrink-0 text-pink-500 transition-transform duration-250 ease-[cubic-bezier(.16,1,.3,1)] ${
-									isOpen ? "rotate-45" : ""
-								}`}
-							/>
-						</button>
+						{/* H3 por SEO: cada pregunta es un subtítulo del H2 de la sección. */}
+						<h3 className="m-0 font-sans text-base font-normal">
+							<button
+								type="button"
+								aria-expanded={isOpen}
+								onClick={() => setOpen(isOpen ? null : i)}
+								className="flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent px-[26px] py-[22px] text-left"
+							>
+								<span className="text-[16.5px] font-semibold text-ink-800">{item.q}</span>
+								<Plus
+									size={20}
+									className={`shrink-0 text-pink-500 transition-transform duration-250 ease-[cubic-bezier(.16,1,.3,1)] ${
+										isOpen ? "rotate-45" : ""
+									}`}
+								/>
+							</button>
+						</h3>
 						<div
 							className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(.16,1,.3,1)] ${
 								isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"

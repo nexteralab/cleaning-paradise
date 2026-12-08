@@ -15,7 +15,7 @@ import type { PageRow } from "../interfaces/content";
 import { pageParts } from "./editor";
 import { PageSeoDialog } from "./components/page-seo-dialog";
 
-const GROUPS = ["All", "Main", "Services", "Checklists", "Cities", "Legal"] as const;
+const GROUPS = ["All", "Main", "Services", "Checklists", "Legal"] as const;
 const customized = (p: PageRow) => !!(p.seoTitle || p.seoDescription || p.ogImage || p.noindex || p.jsonLd.length);
 
 /** CMS › Pages: todas las URLs del sitio. Cada una se edita en su editor (contenido, preguntas, SEO). */
@@ -31,8 +31,9 @@ export default function PagesSeoPage() {
 
 	const rows = useMemo(() => {
 		const q = query.trim().toLowerCase();
+		// Las páginas de ciudad viven en CMS › Cities.
 		return (pages.data ?? []).filter(
-			(p) => (group === "All" || p.group === group) && (!q || [p.name, p.path, p.seoTitle || p.title].some((v) => v.toLowerCase().includes(q))),
+			(p) => !pageParts(p).city && (group === "All" || p.group === group) && (!q || [p.name, p.path, p.seoTitle || p.title].some((v) => v.toLowerCase().includes(q))),
 		);
 	}, [pages.data, group, query]);
 

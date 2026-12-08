@@ -7,7 +7,7 @@ import type { BlockProps, BlockType, PageBlock } from "@/lib/page-blocks";
 import type { SiteFaq } from "@/server/content";
 import { CtaBand, FeatureGrid, Gallery, StatsBand, TextBlock, TextImage } from "./common";
 import { AboutHero, AboutStory, AboutTeam, AboutValues, ContactFormSection, ContactHero, CtaSplit, ReviewsBand } from "./about";
-import { CityAreas, CityBlog, CityFaq, CityHero, CityLocal, CityServices, CityStats, type CityData, type CityPost } from "./city";
+import { CityAreas, CityBlog, CityFaq, CityReviews, CityHero, CityLocal, CityServices, CityStats, type CityData, type CityPost } from "./city";
 import { LegalHeader, LegalText, SmsPrivacy, SmsTerms } from "./legal";
 import { Callout, Coverage, PhotoStrip, QuoteSection, ServiceFaq, ServiceHero, ServiceIntro, ServiceNotesSection } from "@/features/services/sections";
 
@@ -57,6 +57,7 @@ const RENDER: { [T in BlockType]: (p: BlockProps<T>, d: BlockData) => ReactNode 
 	cityStats: (p, d) => d.city && <CityStats p={p} loc={d.city} />,
 	cityServices: (p, d) => d.city && <CityServices p={p} loc={d.city} />,
 	cityLocal: (_, d) => d.city && <CityLocal loc={d.city} />,
+	cityReviews: (p, d) => d.city && <CityReviews p={p} loc={d.city} />,
 	cityFaq: (p, d) => d.city && <CityFaq p={p} loc={d.city} />,
 	cityAreas: (p, d) => d.city && <CityAreas p={p} loc={d.city} />,
 	cityBlog: (p, d) => d.city && <CityBlog p={p} posts={d.posts ?? []} />,

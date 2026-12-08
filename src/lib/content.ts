@@ -200,6 +200,8 @@ export const cityInput = z.object({
 	localHeading: text(160),
 	local: z.array(text(1500)).min(1).max(6),
 	faqs: z.array(z.object({ q: text(200), a: text(2000) })).max(12),
+	reviewsTitle: text(120),
+	reviews: z.array(z.object({ text: text(1200), name: text(80), location: z.string().trim().max(80) })).max(8),
 });
 export type CityInput = z.infer<typeof cityInput>;
 export const CITY_FIELDS = Object.keys(cityInput.shape) as (keyof CityInput)[];

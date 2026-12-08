@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, History, Loader2, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/admin/components/ui/badge";
@@ -9,7 +9,6 @@ import { ErrorBanner } from "../components/error-banner";
 import { RevisionHistory } from "../components/revision-history";
 import { usePagesQuery } from "../hooks/use-content";
 import type { PageRow } from "../interfaces/content";
-import { CityContent } from "./city-content";
 import { PageSeoDialog } from "./components/page-seo-dialog";
 import { PreviewFrame } from "./components/preview-frame";
 import { PageFaqs } from "./page-faqs";
@@ -37,7 +36,8 @@ export default function PageEditor({ path }: { path: string }) {
 	const page = pages.data.find((p) => p.path === path);
 	if (!page) return <ErrorBanner error={`There is no page at ${path}.`} />;
 	const { city, questions, sections } = pageParts(page);
-	const slug = page.path.split("/").pop()!;
+	// Las ciudades tienen su propio editor (CMS › Cities); los links viejos llevan ahí.
+	if (city) return <Navigate to="/admin/cities/$slug" params={{ slug: page.path.split("/").pop()! }} replace />;
 
 	return (
 		<div className="space-y-4">
@@ -53,7 +53,7 @@ export default function PageEditor({ path }: { path: string }) {
 					<p className="text-sm text-muted-foreground">cleaningparadisellc.com{page.path === "/" ? "" : page.path}</p>
 				</div>
 				<div className="flex flex-wrap gap-2">
-					{(city || sections) && (
+					{sections && (
 						<Button variant="outline" onClick={() => setHistory(true)}><History /> History</Button>
 					)}
 					<Button variant="outline" onClick={() => setSeo(true)}><Search /> Edit SEO</Button>
@@ -70,7 +70,6 @@ export default function PageEditor({ path }: { path: string }) {
 							<TabsList>
 								<TabsTrigger value="sections">Sections</TabsTrigger>
 								{questions && <TabsTrigger value="questions">Questions</TabsTrigger>}
-								{city && <TabsTrigger value="city">City text</TabsTrigger>}
 							</TabsList>
 							<TabsContent value="sections" className="mt-4">
 								<SectionsEditor page={page} onFocus={setFocus} />
@@ -80,14 +79,7 @@ export default function PageEditor({ path }: { path: string }) {
 									<PageFaqs page={page.path} />
 								</TabsContent>
 							)}
-							{city && (
-								<TabsContent value="city" className="mt-4">
-									<CityContent slug={slug} />
-								</TabsContent>
-							)}
 						</Tabs>
-					) : city ? (
-						<CityContent slug={slug} />
 					) : questions ? (
 						<PageFaqs page={page.path} />
 					) : (
@@ -102,20 +94,14 @@ export default function PageEditor({ path }: { path: string }) {
 			</div>
 
 			<PageSeoDialog open={seo} onOpenChange={setSeo} page={page} />
-			{(city || sections) && (
+			{sections && (
 				<Dialog open={history} onOpenChange={setHistory}>
 					<DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
 						<DialogHeader>
 							<DialogTitle>{page.name} · History</DialogTitle>
 							<DialogDescription>Every saved version of this page's content. Restoring saves it as a new version.</DialogDescription>
 						</DialogHeader>
-						{sections && <RevisionHistory entity="page" entityId={page.path} onRestored={() => setHistory(false)} />}
-						{city && (
-							<>
-								{sections && <h4 className="pt-2 text-sm font-semibold">City text</h4>}
-								<RevisionHistory entity="city" entityId={slug} onRestored={() => setHistory(false)} />
-							</>
-						)}
+						<RevisionHistory entity="page" entityId={page.path} onRestored={() => setHistory(false)} />
 					</DialogContent>
 				</Dialog>
 			)}

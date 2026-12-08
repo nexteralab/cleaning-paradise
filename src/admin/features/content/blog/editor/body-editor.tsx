@@ -5,7 +5,7 @@ import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Heading2, Heading3, ImagePlus, Italic, Link as LinkIcon, List, ListOrdered, Loader2, Quote, Redo, Undo } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Toggle } from "@/admin/components/ui/toggle";
 import { cn } from "@/admin/lib/utils";
@@ -33,6 +33,11 @@ export function BodyEditor({ value, onChange, disabled }: { value: string; onCha
 		editorProps: { attributes: { class: "prose-blog min-h-[420px] px-5 py-4 outline-none" } },
 		onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
 	});
+	// El valor llega después de montar (form.reset al cargar el post o al restaurar del historial):
+	// si cambió desde afuera, se carga en el editor. Lo que escribe el usuario ya coincide → no-op.
+	useEffect(() => {
+		if (editor && value !== editor.getMarkdown()) editor.commands.setContent(value, { contentType: "markdown", emitUpdate: false });
+	}, [editor, value]);
 	if (!editor) return <div className="flex min-h-[460px] items-center justify-center rounded-md border"><Loader2 className="animate-spin text-muted-foreground" /></div>;
 
 	const setLink = () => {

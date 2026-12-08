@@ -35,7 +35,8 @@ const JSONLD_EXAMPLE = `[
 ]`;
 
 /** Formulario SEO de una página (va dentro de PageSeoDialog): Google y redes; el admin además ve noindex y JSON-LD. */
-export function PageSeoPanel({ page, onSaved }: { page: PageRow; onSaved?: () => void }) {
+/** `inline`: dentro de una tarjeta (CMS › Cities) en vez del diálogo. `autoSchema`: lo que la página ya envía, arriba de "Extra schema". */
+export function PageSeoPanel({ page, onSaved, inline, autoSchema }: { page: PageRow; onSaved?: () => void; inline?: boolean; autoSchema?: React.ReactNode }) {
 	const { can } = useStaff();
 	const canEdit = can({ content: ["edit"] });
 	const technical = can({ seo: ["technical"] });
@@ -63,6 +64,7 @@ export function PageSeoPanel({ page, onSaved }: { page: PageRow; onSaved?: () =>
 		<Form {...form}>
 			<form onSubmit={form.handleSubmit(submit)} className="space-y-4">
 				<SeoFields path={page.path} defaultTitle={page.title} defaultDescription={page.description} disabled={busy} technical={technical} />
+				{autoSchema}
 				{technical && (
 					<div className="space-y-2 rounded-md border p-3">
 						<div className="flex items-center gap-2 text-sm font-medium">
@@ -89,8 +91,8 @@ export function PageSeoPanel({ page, onSaved }: { page: PageRow; onSaved?: () =>
 				)}
 				<ErrorBanner error={error} />
 				{canEdit && (
-					// Fijo abajo del diálogo: Guardar siempre a la vista.
-					<div className="sticky bottom-0 -mx-6 flex justify-end border-t bg-background px-6 py-4">
+					// En el diálogo, fijo abajo: Guardar siempre a la vista.
+					<div className={inline ? "flex justify-end" : "sticky bottom-0 -mx-6 flex justify-end border-t bg-background px-6 py-4"}>
 						<Button type="submit" disabled={save.isPending || !form.formState.isDirty}>
 							{save.isPending && <Loader2 className="animate-spin" />} Save SEO
 						</Button>

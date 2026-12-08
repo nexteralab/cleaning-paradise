@@ -75,7 +75,7 @@ const toForm = (p: Post): FormIn => ({
 /** ~200 palabras por minuto, para sugerir el tiempo de lectura. */
 const readTime = (md: string) => Math.max(1, Math.round(md.split(/\s+/).filter(Boolean).length / 200));
 
-/** Editor de un post: contenido a la izquierda; publicar, portada, datos y SEO a la derecha. */
+/** Editor de un post (mismo layout que bison): post + portada | publicar + detalles (fijo), artículo a lo ancho, SEO + historial. */
 export default function PostEditor({ postId }: { postId?: string }) {
 	const navigate = useNavigate();
 	const { can } = useStaff();
@@ -130,7 +130,7 @@ export default function PostEditor({ postId }: { postId?: string }) {
 
 	return (
 		<Form {...form}>
-			<form onSubmit={(e) => e.preventDefault()} className="space-y-6">
+			<form onSubmit={(e) => e.preventDefault()} className="space-y-6 pb-16">
 				<div className="flex flex-wrap items-center gap-3">
 					<Button asChild variant="ghost" size="sm">
 						<Link to="/admin/blog">
@@ -140,246 +140,258 @@ export default function PostEditor({ postId }: { postId?: string }) {
 					<h2 className="text-xl font-bold tracking-tight">{postId ? saved?.title || "Edit post" : "New post"}</h2>
 				</div>
 
-				<div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-					<div className="min-w-0 space-y-5">
-						<FormField
-							control={form.control}
-							name="title"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Title</FormLabel>
-									<FormControl>
-										<Input className="h-12 text-lg font-semibold" placeholder="How to deep clean your kitchen in 1 hour" disabled={busy} {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={form.control}
-							name="slug"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>URL</FormLabel>
-									<div className="flex items-center rounded-md border focus-within:ring-2 focus-within:ring-ring/40">
-										<span className="pl-3 text-sm text-muted-foreground">cleaningparadisellc.com/blog/</span>
-										<FormControl>
-											<Input className="border-0 pl-0 shadow-none focus-visible:ring-0" disabled={busy} {...field} onChange={(e) => (setSlugTouched(true), field.onChange(e))} />
-										</FormControl>
-									</div>
-									<FormDescription>
-										{saved?.published ? "Changing it on a published post adds a redirect from the old URL automatically." : "Fills in from the title."}
-									</FormDescription>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={form.control}
-							name="lead"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Intro paragraph</FormLabel>
-									<FormControl>
-										<Textarea rows={3} placeholder="The first paragraph readers see, in bigger text." disabled={busy} {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={form.control}
-							name="content"
-							render={({ field }) => (
-								<FormItem>
-									<div className="flex items-center justify-between">
-										<FormLabel>Article</FormLabel>
-										<span className="text-xs text-muted-foreground">≈ {readTime(content ?? "")} min read</span>
-									</div>
-									{/* key: el editor se crea con el contenido cargado (Tiptap no lo toma después). */}
-									<BodyEditor key={saved?.id ?? "new"} value={field.value ?? ""} onChange={field.onChange} disabled={busy} />
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-						<FormField
-							control={form.control}
-							name="excerpt"
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel>Card summary</FormLabel>
-									<FormControl>
-										<Textarea rows={2} placeholder="One or two sentences for the blog list and related posts." disabled={busy} {...field} />
-									</FormControl>
-									<FormMessage />
-								</FormItem>
-							)}
-						/>
-					</div>
-
-					<div className="space-y-4">
-						<PublishCard post={saved} dirty={dirty || !saved} pending={save.isPending} error={error} onSave={onSave} onDelete={() => setConfirmDelete(true)} />
-
+				<div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+					<div className="min-w-0 space-y-6">
 						<Card>
 							<CardHeader>
-								<CardTitle>Cover image</CardTitle>
-							</CardHeader>
-							<CardContent className="space-y-3">
-								<FormField
-									control={form.control}
-									name="coverUrl"
-									render={({ field }) => <ImageField value={field.value ?? ""} onChange={field.onChange} alt={form.getValues("coverAlt")} disabled={busy} className="[&>div]:flex-col [&>div>div:first-child]:w-full" />}
-								/>
-								<FormField
-									control={form.control}
-									name="coverAlt"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Image description (alt)</FormLabel>
-											<FormControl>
-												<Input placeholder="Maid cleaning a kitchen counter in Seattle" disabled={busy} {...field} />
-											</FormControl>
-											<FormDescription>For Google Images and screen readers.</FormDescription>
-										</FormItem>
-									)}
-								/>
-							</CardContent>
-						</Card>
-
-						<Card>
-							<CardHeader>
-								<CardTitle>Details</CardTitle>
+								<CardTitle>Post</CardTitle>
 							</CardHeader>
 							<CardContent className="space-y-4">
-								<div className="grid grid-cols-2 gap-3">
-									<FormField
-										control={form.control}
-										name="category"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Category</FormLabel>
-												<Select value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={busy}>
-													<FormControl>
-														<SelectTrigger className="w-full">
-															<SelectValue />
-														</SelectTrigger>
-													</FormControl>
-													<SelectContent>
-														{POST_CATEGORIES.map((c) => (
-															<SelectItem key={c} value={c}>
-																{c}
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
-											</FormItem>
-										)}
-									/>
-									<FormField
-										control={form.control}
-										name="accent"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Color</FormLabel>
-												<Select value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={busy}>
-													<FormControl>
-														<SelectTrigger className="w-full">
-															<SelectValue />
-														</SelectTrigger>
-													</FormControl>
-													<SelectContent>
-														<SelectItem value="pink">Pink</SelectItem>
-														<SelectItem value="blue">Blue</SelectItem>
-													</SelectContent>
-												</Select>
-											</FormItem>
-										)}
-									/>
-								</div>
-								<FormField
-									control={form.control}
-									name="kicker"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Label above the title</FormLabel>
+							<FormField
+								control={form.control}
+								name="title"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Title</FormLabel>
+										<FormControl>
+											<Input className="h-12 text-lg font-semibold" placeholder="How to deep clean your kitchen in 1 hour" disabled={busy} {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="slug"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>URL</FormLabel>
+										<div className="flex items-center rounded-md border focus-within:ring-2 focus-within:ring-ring/40">
+											<span className="pl-3 text-sm text-muted-foreground">cleaningparadisellc.com/blog/</span>
 											<FormControl>
-												<Input placeholder="Kitchen guide" disabled={busy} {...field} />
+												<Input className="border-0 pl-0 shadow-none focus-visible:ring-0" disabled={busy} {...field} onChange={(e) => (setSlugTouched(true), field.onChange(e))} />
 											</FormControl>
-										</FormItem>
-									)}
-								/>
-								<div className="grid grid-cols-[1fr_96px] gap-3">
-									<FormField
-										control={form.control}
-										name="author"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Author</FormLabel>
-												<FormControl>
-													<Input disabled={busy} {...field} />
-												</FormControl>
-											</FormItem>
-										)}
-									/>
-									<FormField
-										control={form.control}
-										name="readTimeMinutes"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>Min read</FormLabel>
-												<FormControl>
-													<Input
-														type="number"
-														min={1}
-														placeholder={String(readTime(content ?? ""))}
-														disabled={busy}
-														value={field.value ?? ""}
-														onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
-													/>
-												</FormControl>
-											</FormItem>
-										)}
-									/>
-								</div>
-								<FormField
-									control={form.control}
-									name="tags"
-									render={({ field }) => (
-										<FormItem>
-											<FormLabel>Tags</FormLabel>
-											<TagsInput value={field.value ?? []} onChange={field.onChange} disabled={busy} />
-										</FormItem>
-									)}
-								/>
+										</div>
+										<FormDescription>
+											{saved?.published ? "Changing it on a published post adds a redirect from the old URL automatically." : "Fills in from the title."}
+										</FormDescription>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="lead"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Intro paragraph</FormLabel>
+										<FormControl>
+											<Textarea rows={3} placeholder="The first paragraph readers see, in bigger text." disabled={busy} {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
+							<FormField
+								control={form.control}
+								name="excerpt"
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel>Card summary</FormLabel>
+										<FormControl>
+											<Textarea rows={2} placeholder="One or two sentences for the blog list and related posts." disabled={busy} {...field} />
+										</FormControl>
+										<FormMessage />
+									</FormItem>
+								)}
+							/>
 							</CardContent>
 						</Card>
-
-						<Card>
-							<CardHeader>
-								<CardTitle>Google & sharing</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<SeoFields
-									path={`/blog/${form.getValues("slug") || "…"}`}
-									defaultTitle={`${title || "Post title"} | Cleaning Paradise Blog`}
-									defaultDescription={lead || "The intro paragraph is used when this is empty."}
-									disabled={busy}
-									technical={technical}
-								/>
-							</CardContent>
-						</Card>
-
-						{saved && (
 							<Card>
 								<CardHeader>
-									<CardTitle>History</CardTitle>
+									<CardTitle>Cover image</CardTitle>
 								</CardHeader>
-								<CardContent>
-									<RevisionHistory entity="post" entityId={saved.id} />
+								<CardContent className="space-y-3">
+									<FormField
+										control={form.control}
+										name="coverUrl"
+										render={({ field }) => <ImageField value={field.value ?? ""} onChange={field.onChange} alt={form.getValues("coverAlt")} disabled={busy} />}
+									/>
+									<FormField
+										control={form.control}
+										name="coverAlt"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Image description (alt)</FormLabel>
+												<FormControl>
+													<Input placeholder="Maid cleaning a kitchen counter in Seattle" disabled={busy} {...field} />
+												</FormControl>
+												<FormDescription>For Google Images and screen readers.</FormDescription>
+											</FormItem>
+										)}
+									/>
 								</CardContent>
 							</Card>
-						)}
 					</div>
+
+					<div className="space-y-6 lg:sticky lg:top-20">
+							<PublishCard post={saved} dirty={dirty || !saved} pending={save.isPending} error={error} onSave={onSave} onDelete={() => setConfirmDelete(true)} />
+
+							<Card>
+								<CardHeader>
+									<CardTitle>Details</CardTitle>
+								</CardHeader>
+								<CardContent className="space-y-4">
+									<div className="grid grid-cols-2 gap-3">
+										<FormField
+											control={form.control}
+											name="category"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Category</FormLabel>
+													<Select value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={busy}>
+														<FormControl>
+															<SelectTrigger className="w-full">
+																<SelectValue />
+															</SelectTrigger>
+														</FormControl>
+														<SelectContent>
+															{POST_CATEGORIES.map((c) => (
+																<SelectItem key={c} value={c}>
+																	{c}
+																</SelectItem>
+															))}
+														</SelectContent>
+													</Select>
+												</FormItem>
+											)}
+										/>
+										<FormField
+											control={form.control}
+											name="accent"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Color</FormLabel>
+													<Select value={field.value} onValueChange={(v) => v && field.onChange(v)} disabled={busy}>
+														<FormControl>
+															<SelectTrigger className="w-full">
+																<SelectValue />
+															</SelectTrigger>
+														</FormControl>
+														<SelectContent>
+															<SelectItem value="pink">Pink</SelectItem>
+															<SelectItem value="blue">Blue</SelectItem>
+														</SelectContent>
+													</Select>
+												</FormItem>
+											)}
+										/>
+									</div>
+									<FormField
+										control={form.control}
+										name="kicker"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Label above the title</FormLabel>
+												<FormControl>
+													<Input placeholder="Kitchen guide" disabled={busy} {...field} />
+												</FormControl>
+											</FormItem>
+										)}
+									/>
+									<div className="grid grid-cols-[1fr_96px] gap-3">
+										<FormField
+											control={form.control}
+											name="author"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Author</FormLabel>
+													<FormControl>
+														<Input disabled={busy} {...field} />
+													</FormControl>
+												</FormItem>
+											)}
+										/>
+										<FormField
+											control={form.control}
+											name="readTimeMinutes"
+											render={({ field }) => (
+												<FormItem>
+													<FormLabel>Min read</FormLabel>
+													<FormControl>
+														<Input
+															type="number"
+															min={1}
+															placeholder={String(readTime(content ?? ""))}
+															disabled={busy}
+															value={field.value ?? ""}
+															onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : null)}
+														/>
+													</FormControl>
+												</FormItem>
+											)}
+										/>
+									</div>
+									<FormField
+										control={form.control}
+										name="tags"
+										render={({ field }) => (
+											<FormItem>
+												<FormLabel>Tags</FormLabel>
+												<TagsInput value={field.value ?? []} onChange={field.onChange} disabled={busy} />
+											</FormItem>
+										)}
+									/>
+								</CardContent>
+							</Card>
+					</div>
+				</div>
+
+				<Card>
+					<CardContent>
+					<FormField
+						control={form.control}
+						name="content"
+						render={({ field }) => (
+							<FormItem>
+								<div className="flex items-center justify-between">
+									<FormLabel>Article</FormLabel>
+									<span className="text-xs text-muted-foreground">≈ {readTime(content ?? "")} min read</span>
+								</div>
+								<BodyEditor key={saved?.id ?? "new"} value={field.value ?? ""} onChange={field.onChange} disabled={busy} />
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+					</CardContent>
+				</Card>
+
+				<div className="grid items-start gap-6 lg:grid-cols-2">
+					<Card>
+						<CardHeader>
+							<CardTitle>Google & sharing</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<SeoFields
+								path={`/blog/${form.getValues("slug") || "…"}`}
+								defaultTitle={`${title || "Post title"} | Cleaning Paradise Blog`}
+								defaultDescription={lead || "The intro paragraph is used when this is empty."}
+								disabled={busy}
+								technical={technical}
+							/>
+						</CardContent>
+					</Card>
+
+					{saved && (
+						<Card>
+							<CardHeader>
+								<CardTitle>History</CardTitle>
+							</CardHeader>
+							<CardContent>
+								<RevisionHistory entity="post" entityId={saved.id} />
+							</CardContent>
+						</Card>
+					)}
 				</div>
 
 				<ConfirmDialog

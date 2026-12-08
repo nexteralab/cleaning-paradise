@@ -72,6 +72,13 @@ export const cityFaq = defineBlock({
 	defaults: { eyebrow: "FAQ", title: "Questions About Our {city} House Cleaning Services" },
 });
 
+export const cityReviews = defineBlock({
+	label: "City: customer reviews",
+	description: "The city's own reviews and their title (Cities › the city › Reviews). With none, shows the general ones from Reviews.",
+	schema: z.object({ eyebrow: F.text("Label above the title") }),
+	defaults: { eyebrow: "Testimonials" },
+});
+
 export const cityAreas = defineBlock({
 	label: "City: service areas map",
 	description: "City buttons and the map of the areas we serve.",
@@ -95,4 +102,4 @@ export const cityBlog = defineBlock({
 	},
 });
 
-export const CITY_BLOCKS = { cityHero, cityStats, cityServices, cityLocal, cityFaq, cityAreas, cityBlog };
+export const CITY_BLOCKS = { cityHero, cityStats, cityServices, cityLocal, cityReviews, cityFaq, cityAreas, cityBlog };

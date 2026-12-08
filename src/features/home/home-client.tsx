@@ -117,7 +117,8 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 				className="bg-white rounded-[26px] shadow-[0_26px_60px_rgba(19,19,32,0.28)] p-6 md:p-5 flex flex-col gap-[15px] md:gap-3 md:max-h-[calc(100vh-150px)] md:overflow-y-auto"
 			>
 				<div>
-					<h3 className="font-sans text-[27px] md:text-[22px] text-ink-900 tracking-[-0.01em] mb-[3px]">{p.formTitle}</h3>
+					{/* Título del formulario, no del contenido: <p> para no saltar de H1 a H3. */}
+					<p className="font-sans text-[27px] md:text-[22px] text-ink-900 tracking-[-0.01em] mb-[3px]">{p.formTitle}</p>
 					{p.offerBadge && (
 						<p className="flex items-center gap-2.5 rounded-2xl bg-pink-50 px-4 py-3 md:px-3.5 md:py-2 text-[13px] md:text-[12px] text-pink-400">
 							<strong className="font-bold tracking-wide text-pink-500 whitespace-nowrap">{p.offerBadge}</strong>
@@ -453,17 +454,21 @@ function FaqItem({ q, a }: { q: string; a: string }) {
 				open ? "border-pink-500 bg-white" : "border-ink-200 bg-[#FBFBFE]"
 			}`}
 		>
-			<button
-				type="button"
-				onClick={() => setOpen(!open)}
-				className="w-full flex items-center justify-between gap-4 text-left bg-transparent border-none cursor-pointer px-[26px] py-[22px] font-sans"
-			>
-				<span className="text-[16.5px] font-semibold text-ink-800">{q}</span>
-				<Plus
-					size={20}
-					className={`text-pink-500 shrink-0 transition-transform duration-[250ms] ease-[var(--ease-out)] ${open ? "rotate-45" : ""}`}
-				/>
-			</button>
+			{/* H3 por SEO: cada pregunta es un subtítulo del H2 de la sección. */}
+			<h3 className="m-0 font-sans text-base font-normal">
+				<button
+					type="button"
+					aria-expanded={open}
+					onClick={() => setOpen(!open)}
+					className="w-full flex items-center justify-between gap-4 text-left bg-transparent border-none cursor-pointer px-[26px] py-[22px] font-sans"
+				>
+					<span className="text-[16.5px] font-semibold text-ink-800">{q}</span>
+					<Plus
+						size={20}
+						className={`text-pink-500 shrink-0 transition-transform duration-[250ms] ease-[var(--ease-out)] ${open ? "rotate-45" : ""}`}
+					/>
+				</button>
+			</h3>
 			<div
 				className="overflow-hidden transition-[max-height,opacity] duration-[350ms] ease-[var(--ease-out)]"
 				style={{ maxHeight: open ? 600 : 0, opacity: open ? 1 : 0 }}
