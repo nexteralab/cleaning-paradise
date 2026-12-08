@@ -14,4 +14,7 @@ interface CloudflareEnv {
 	// Turnstile: secret del Worker + hostnames del sitio aceptados (coma), ver src/server/contact.ts.
 	TURNSTILE_SECRET?: string;
 	TURNSTILE_HOSTNAMES?: string;
+	// CMS › Analytics: leer Analytics Engine por la SQL API. Token: Account › Account Analytics › Read.
+	CF_ACCOUNT_ID?: string;
+	CF_ANALYTICS_TOKEN?: string;
 }

@@ -5,6 +5,7 @@ import type { SiteCms } from "@/server/content";
 import { SiteShell, siteScripts } from "@/features/site/SiteShell";
 import { getSiteCmsFn } from "@/features/site/site-cms";
 import { PREVIEW_PARAM, isPreview, onDraftChange } from "@/features/site/preview";
+import { useSiteTracker } from "@/features/site/tracker";
 
 // ponytail: en el navegador se reusa 5 min para no pedirlo en cada click.
 let browserCache: { at: number; data: SiteCms } | undefined;
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/_site")({
 
 function SiteLayout() {
 	const router = useRouter();
+	useSiteTracker(); // CMS › Analytics (el preview no cuenta)
 	// En el preview: aplicar el borrador al hidratar y cada vez que el editor cambie algo.
 	useEffect(() => {
 		if (!isPreview()) return;

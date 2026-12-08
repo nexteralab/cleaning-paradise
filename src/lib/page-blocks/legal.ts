@@ -76,9 +76,13 @@ When you submit a quote or contact form, we collect the details you provide: you
 
 We use your information to respond to your request, prepare a quote, schedule and deliver cleaning services, and follow up about your inquiry. We do not sell your personal information.`;
 
-export const PRIVACY_REST = `## Cookies
+export const PRIVACY_REST = `## Cookies & analytics
 
-We use a small number of functional cookies — for example, to remember whether you've turned on background music. These are not used for advertising. If we add analytics in the future, we will update this policy.
+We use a small number of functional cookies — for example, to remember whether you've turned on background music. These are not used for advertising.
+
+To understand how our website is used, we measure visits with our own cookie-free analytics: the pages viewed, how long they stay open, the referring website, your approximate city (from your connection), your device type and browser, and whether a form was sent or a phone number tapped. Your IP address is only used, together with your browser, to create a daily anonymous identifier that changes every day; it is not stored, and this data is never used to identify you or shared with anyone. We keep it for up to 90 days.
+
+We also use Google Analytics, which may set cookies to measure visits. You can learn how Google uses this data at policies.google.com/technologies/partner-sites.
 
 ## Data retention & security
 

@@ -10,6 +10,7 @@ export const statements = {
 	seo: ["technical"], // JSON-LD propio, noindex y redirects: lo que puede romper el SEO
 	team: ["manage"],
 	audit: ["view"],
+	analytics: ["view"], // CMS › Analytics: tráfico y conversiones del sitio
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -23,6 +24,7 @@ export const roles = {
 		seo: ["technical"],
 		team: ["manage"],
 		audit: ["view"],
+		analytics: ["view"],
 	}),
 	// El dueño del negocio: todo su contenido y su equipo, sin el SEO técnico.
 	// No puede tocar a los admins ni dar ese rol (lo frena src/server/team.ts).
@@ -32,6 +34,7 @@ export const roles = {
 		content: ["view", "edit", "publish"],
 		team: ["manage"],
 		audit: ["view"],
+		analytics: ["view"],
 	}),
 	// Personal del cliente: leads y borradores; publicar lo hace el dueño.
 	editor: ac.newRole({ leads: ["view", "edit"], content: ["view", "edit"] }),

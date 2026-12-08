@@ -13,6 +13,8 @@ import { db, schema } from "./db";
 import { body, type AdminVars } from "./http";
 import { adminContent } from "./admin-content";
 import { adminLeads } from "./leads";
+import { collect } from "./analytics/collect";
+import { adminAnalytics } from "./analytics/report";
 import { accessLogRoutes, invite, team } from "./team";
 
 // Todo /api/* (lo enruta src/server.ts). SOLO servidor.
@@ -32,6 +34,7 @@ app.notFound((c) => c.json({ error: "Not found" }, 404));
 // ---------- público ----------
 app.route("/contact", contact);
 app.route("/invite", invite);
+app.route("/e", collect); // CMS › Analytics: eventos del sitio
 
 // ---------- auth ----------
 app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
@@ -61,5 +64,6 @@ app.route("/admin/team", team);
 app.route("/admin/access-log", accessLogRoutes);
 app.route("/admin/leads", adminLeads);
 app.route("/admin/content", adminContent);
+app.route("/admin/analytics", adminAnalytics);
 
 export default app;

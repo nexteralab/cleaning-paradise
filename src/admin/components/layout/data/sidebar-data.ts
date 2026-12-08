@@ -1,6 +1,7 @@
 import {
 	IconArrowsRightLeft,
 	IconBuildingStore,
+	IconChartBar,
 	IconFileText,
 	IconHistory,
 	IconInbox,
@@ -17,7 +18,10 @@ import type { SidebarGroup } from "../types";
 export const sidebarGroups: SidebarGroup[] = [
 	{
 		title: "Business",
-		items: [{ title: "Leads", url: "/admin", icon: IconInbox, permission: { leads: ["view"] } }],
+		items: [
+			{ title: "Leads", url: "/admin", icon: IconInbox, permission: { leads: ["view"] } },
+			{ title: "Analytics", url: "/admin/analytics", icon: IconChartBar, permission: { analytics: ["view"] } },
+		],
 	},
 	{
 		title: "Website",

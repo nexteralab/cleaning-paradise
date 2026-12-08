@@ -32,6 +32,7 @@ import { Route as AdminAuthenticatedRedirectsRouteImport } from './routes/admin/
 import { Route as AdminAuthenticatedNotificationsRouteImport } from './routes/admin/_authenticated/notifications'
 import { Route as AdminAuthenticatedMediaRouteImport } from './routes/admin/_authenticated/media'
 import { Route as AdminAuthenticatedBusinessRouteImport } from './routes/admin/_authenticated/business'
+import { Route as AdminAuthenticatedAnalyticsRouteImport } from './routes/admin/_authenticated/analytics'
 import { Route as AdminAuthenticatedActivityRouteImport } from './routes/admin/_authenticated/activity'
 import { Route as SiteLocationsSlugRouteImport } from './routes/_site/locations/$slug'
 import { Route as SiteCleaningServicesInWaChecklistsRouteImport } from './routes/_site/cleaning-services-in-wa/checklists'
@@ -167,6 +168,12 @@ const AdminAuthenticatedBusinessRoute =
     path: '/business',
     getParentRoute: () => AdminAuthenticatedRouteRoute,
   } as any)
+const AdminAuthenticatedAnalyticsRoute =
+  AdminAuthenticatedAnalyticsRouteImport.update({
+    id: '/analytics',
+    path: '/analytics',
+    getParentRoute: () => AdminAuthenticatedRouteRoute,
+  } as any)
 const AdminAuthenticatedActivityRoute =
   AdminAuthenticatedActivityRouteImport.update({
     id: '/activity',
@@ -278,6 +285,7 @@ export interface FileRoutesByFullPath {
   '/cleaning-services-in-wa/checklists': typeof SiteCleaningServicesInWaChecklistsRoute
   '/locations/$slug': typeof SiteLocationsSlugRoute
   '/admin/activity': typeof AdminAuthenticatedActivityRoute
+  '/admin/analytics': typeof AdminAuthenticatedAnalyticsRoute
   '/admin/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/media': typeof AdminAuthenticatedMediaRoute
   '/admin/notifications': typeof AdminAuthenticatedNotificationsRoute
@@ -317,6 +325,7 @@ export interface FileRoutesByTo {
   '/cleaning-services-in-wa/checklists': typeof SiteCleaningServicesInWaChecklistsRoute
   '/locations/$slug': typeof SiteLocationsSlugRoute
   '/admin/activity': typeof AdminAuthenticatedActivityRoute
+  '/admin/analytics': typeof AdminAuthenticatedAnalyticsRoute
   '/admin/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/media': typeof AdminAuthenticatedMediaRoute
   '/admin/notifications': typeof AdminAuthenticatedNotificationsRoute
@@ -358,6 +367,7 @@ export interface FileRoutesById {
   '/_site/cleaning-services-in-wa/checklists': typeof SiteCleaningServicesInWaChecklistsRoute
   '/_site/locations/$slug': typeof SiteLocationsSlugRoute
   '/admin/_authenticated/activity': typeof AdminAuthenticatedActivityRoute
+  '/admin/_authenticated/analytics': typeof AdminAuthenticatedAnalyticsRoute
   '/admin/_authenticated/business': typeof AdminAuthenticatedBusinessRoute
   '/admin/_authenticated/media': typeof AdminAuthenticatedMediaRoute
   '/admin/_authenticated/notifications': typeof AdminAuthenticatedNotificationsRoute
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/cleaning-services-in-wa/checklists'
     | '/locations/$slug'
     | '/admin/activity'
+    | '/admin/analytics'
     | '/admin/business'
     | '/admin/media'
     | '/admin/notifications'
@@ -438,6 +449,7 @@ export interface FileRouteTypes {
     | '/cleaning-services-in-wa/checklists'
     | '/locations/$slug'
     | '/admin/activity'
+    | '/admin/analytics'
     | '/admin/business'
     | '/admin/media'
     | '/admin/notifications'
@@ -478,6 +490,7 @@ export interface FileRouteTypes {
     | '/_site/cleaning-services-in-wa/checklists'
     | '/_site/locations/$slug'
     | '/admin/_authenticated/activity'
+    | '/admin/_authenticated/analytics'
     | '/admin/_authenticated/business'
     | '/admin/_authenticated/media'
     | '/admin/_authenticated/notifications'
@@ -673,6 +686,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuthenticatedBusinessRouteImport
       parentRoute: typeof AdminAuthenticatedRouteRoute
     }
+    '/admin/_authenticated/analytics': {
+      id: '/admin/_authenticated/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAuthenticatedAnalyticsRouteImport
+      parentRoute: typeof AdminAuthenticatedRouteRoute
+    }
     '/admin/_authenticated/activity': {
       id: '/admin/_authenticated/activity'
       path: '/activity'
@@ -790,6 +810,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminAuthenticatedRouteRouteChildren {
   AdminAuthenticatedActivityRoute: typeof AdminAuthenticatedActivityRoute
+  AdminAuthenticatedAnalyticsRoute: typeof AdminAuthenticatedAnalyticsRoute
   AdminAuthenticatedBusinessRoute: typeof AdminAuthenticatedBusinessRoute
   AdminAuthenticatedMediaRoute: typeof AdminAuthenticatedMediaRoute
   AdminAuthenticatedNotificationsRoute: typeof AdminAuthenticatedNotificationsRoute
@@ -809,6 +830,7 @@ interface AdminAuthenticatedRouteRouteChildren {
 const AdminAuthenticatedRouteRouteChildren: AdminAuthenticatedRouteRouteChildren =
   {
     AdminAuthenticatedActivityRoute: AdminAuthenticatedActivityRoute,
+    AdminAuthenticatedAnalyticsRoute: AdminAuthenticatedAnalyticsRoute,
     AdminAuthenticatedBusinessRoute: AdminAuthenticatedBusinessRoute,
     AdminAuthenticatedMediaRoute: AdminAuthenticatedMediaRoute,
     AdminAuthenticatedNotificationsRoute: AdminAuthenticatedNotificationsRoute,
