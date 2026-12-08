@@ -7,6 +7,7 @@ import { RichText } from "@/components/RichText";
 import SuccessModal from "@/components/SuccessModal";
 import SmsConsent from "@/components/SmsConsent";
 import { trackLead } from "@/lib/analytics";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 /* ─── Before / After slider (hero) ─── */
 
@@ -138,6 +139,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 	const [freq, setFreq] = useState("Weekly");
 	const [sent, setSent] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
+	const turnstile = useRef<TurnstileHandle>(null);
 	const [error, setError] = useState("");
 
 	return (
@@ -163,6 +165,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 						sqft: fd.get("sqft"),
 						notes: fd.get("notes"),
 						website: fd.get("website"),
+						turnstile: turnstile.current?.token(),
 						promo: true,
 						source: "service-quote",
 					};
@@ -181,6 +184,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 						setError("Something went wrong. Please call (425) 610-0241.");
 					} finally {
 						setSubmitting(false);
+						turnstile.current?.reset(); // el token es de un solo uso
 					}
 				}}
 				className="flex flex-col gap-[13px]"
@@ -243,6 +247,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 				/>
 				<SmsConsent />
 				{error && <p className="text-center text-[13px] text-pink-600">{error}</p>}
+				<Turnstile action="service-quote" ref={turnstile} className="flex justify-center" />
 				{/* Honeypot: invisible para las personas; si un bot lo llena, el servidor descarta el envío. */}
 				<input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
 				<button

@@ -13,5 +13,5 @@ export default defineConfig({
 			optimizeDeps: { exclude: ["@tanstack/start-server-core", "@tanstack/react-start-server"] },
 		},
 	},
-	plugins: [cloudflare({ viteEnvironment: { name: "ssr" } }), tailwindcss(), tanstackStart(), viteReact()],
+	plugins: [cloudflare({ viteEnvironment: { name: "ssr" }, remoteBindings: !process.env.CF_LOCAL }), tailwindcss(), tanstackStart(), viteReact()],
 });

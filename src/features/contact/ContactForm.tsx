@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
 	ArrowRight,
 	Building2,
@@ -13,6 +13,7 @@ import {
 import SuccessModal from "@/components/SuccessModal";
 import SmsConsent from "@/components/SmsConsent";
 import { trackLead } from "@/lib/analytics";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 const inputClass =
 	"w-full rounded-xl border-[1.5px] border-ink-200 bg-ink-50 px-3.5 py-3 text-sm text-ink-900 outline-none transition-colors duration-200 focus:border-pink-500 focus:bg-white";
@@ -41,6 +42,7 @@ function SectionHeading({ number, children }: { number: number; children: React.
 export default function ContactForm() {
 	const [submitted, setSubmitted] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
+	const turnstile = useRef<TurnstileHandle>(null);
 	const [error, setError] = useState("");
 	const [selectedServices, setSelectedServices] = useState<string[]>([]);
 	const [pets, setPets] = useState<"yes" | "no" | "">("");
@@ -77,6 +79,7 @@ export default function ContactForm() {
 						frequency: fd.get("frequency"),
 						notes: fd.get("notes"),
 						website: fd.get("website"),
+						turnstile: turnstile.current?.token(),
 						promo: fd.get("promo") === "on",
 						source: "contact",
 					};
@@ -86,6 +89,7 @@ export default function ContactForm() {
 						body: JSON.stringify(payload),
 					});
 					setSubmitting(false);
+					turnstile.current?.reset(); // el token es de un solo uso
 					if (res.ok) {
 						trackLead("contact");
 						setSubmitted(true);
@@ -261,6 +265,7 @@ export default function ContactForm() {
 				<SmsConsent />
 
 				{error && <p className="text-center text-sm text-pink-600">{error}</p>}
+				<Turnstile action="contact" ref={turnstile} className="flex justify-center" />
 				{/* Honeypot: invisible para las personas; si un bot lo llena, el servidor descarta el envío. */}
 				<input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
 				<button

@@ -10,6 +10,7 @@ import SmsConsent from "@/components/SmsConsent";
 import Reveal from "@/components/Reveal";
 import BgVideo from "@/components/BgVideo";
 import { trackLead } from "@/lib/analytics";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 /* ============ HERO: full-screen video card + booking form ============ */
 
@@ -67,6 +68,7 @@ export function HeroSection({ p }: { p: BlockProps<"homeHero"> }) {
 export function BookingForm({ className = "", p }: { className?: string; p: Pick<BlockProps<"homeHero">, "formTitle" | "offerBadge" | "offerText"> }) {
 	const [sent, setSent] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
+	const turnstile = useRef<TurnstileHandle>(null);
 	const [error, setError] = useState("");
 
 	return (
@@ -90,6 +92,7 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 						sqft: fd.get("sqft"),
 						notes: fd.get("notes"),
 						website: fd.get("website"),
+						turnstile: turnstile.current?.token(),
 						promo: true,
 						source: "home-hero",
 					};
@@ -107,6 +110,7 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 						setError("Something went wrong. Please call (425) 610-0241.");
 					} finally {
 						setSubmitting(false);
+						turnstile.current?.reset(); // el token es de un solo uso
 					}
 				}}
 				/* ponytail: en móvil crece libre (la página scrollea); clamp + scroll interno solo desde md */
@@ -188,6 +192,7 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 				{error && <p className="text-center text-[13px] text-pink-600">{error}</p>}
 
 				{/* submit */}
+				<Turnstile action="home-hero" ref={turnstile} className="flex justify-center" />
 				{/* Honeypot: invisible para las personas; si un bot lo llena, el servidor descarta el envío. */}
 				<input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
 				<button

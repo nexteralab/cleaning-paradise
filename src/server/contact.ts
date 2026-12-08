@@ -12,9 +12,10 @@ import { SMS_CONSENT_VERSION } from "@/lib/sms-consent";
 // sin cuidado es un relay de spam. Por eso, en orden:
 //   1. rate limit por IP (binding LEAD_LIMITER, 5/min)
 //   2. honeypot: el campo oculto "website" solo lo llenan los bots → "ok" sin guardar ni enviar
-//   3. validación (email real, largos máximos, source conocido)
-//   4. dedupe: mismo email + formulario en 2 min (doble clic, reintento) → no hay lead ni correos nuevos
-//   5. los correos salen en segundo plano (waitUntil): la respuesta no espera a Resend y un
+//   3. Turnstile: token verificado con Cloudflare (action = source, hostname permitido) → 403 si no
+//   4. validación (email real, largos máximos, source conocido)
+//   5. dedupe: mismo email + formulario en 2 min (doble clic, reintento) → no hay lead ni correos nuevos
+//   6. los correos salen en segundo plano (waitUntil): la respuesta no espera a Resend y un
 //      fallo de correo nunca pierde el lead (ya está guardado).
 
 const SOURCES = ["contact", "home-hero", "service-quote", "chatbot"] as const;
@@ -48,7 +49,28 @@ const leadInput = z.object({
 	smsConsent: z.boolean().nullish().transform(Boolean),
 	/** Honeypot: input oculto en los formularios. Una persona no lo ve ni lo llena. */
 	website: z.string().nullish(),
+	/** Token de Cloudflare Turnstile (src/components/Turnstile.tsx). */
+	turnstile: z.string().max(2048).nullish(),
 });
+
+// Falla cerrado: sin secret, sin token o con siteverify caído no hay lead (el form muestra el teléfono).
+async function isHuman(token: string | null | undefined, action: string, ip: string): Promise<boolean> {
+	const hostnames = (env.TURNSTILE_HOSTNAMES ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+	if (!token || !env.TURNSTILE_SECRET || !hostnames.length) return false;
+	try {
+		const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+			method: "POST",
+			body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }),
+			signal: AbortSignal.timeout(10_000),
+		});
+		if (!r.ok) return false;
+		const v = await r.json<{ success: boolean; action?: string; hostname?: string }>();
+		return v.success && v.action === action && hostnames.includes(v.hostname ?? "");
+	} catch (e) {
+		console.error("[contact] siteverify", e);
+		return false;
+	}
+}
 
 export const contact = new Hono();
 
@@ -64,6 +86,8 @@ contact.post("/", async (c) => {
 
 	// Bot: se le responde como si hubiera funcionado (así no aprende a esquivarlo).
 	if (d.website?.trim()) return c.json({ ok: true });
+
+	if (!(await isHuman(d.turnstile, d.source, ip))) return c.json({ error: "verification failed" }, 403);
 
 	// Doble envío / reintento: el lead ya existe y sus correos ya salieron.
 	const recent = await env.DB.prepare(

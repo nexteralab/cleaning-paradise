@@ -13,12 +13,13 @@ import {
 } from "./chatFlow";
 import { getLead, resetLead, setLead, type Lead } from "./leadStore";
 import { trackLead } from "@/lib/analytics";
+import { Turnstile, type TurnstileHandle } from "@/components/Turnstile";
 
 type Msg = { id: number; from: "bot" | "user"; text: string };
 
 // The conversation is the /contact form in disguise, so it posts the same
 // payload to the same endpoint — that's what triggers the lead email.
-async function submitLead(lead: Lead): Promise<boolean> {
+async function submitLead(lead: Lead, turnstile: string): Promise<boolean> {
 	const parts = (lead.name ?? "").trim().split(/\s+/);
 	const firstName = parts.shift() ?? "";
 	try {
@@ -41,6 +42,7 @@ async function submitLead(lead: Lead): Promise<boolean> {
 				frequency: lead.frequency ?? null,
 				notes: lead.notes || null,
 				source: "chatbot",
+				turnstile,
 			}),
 		});
 		if (res.ok) trackLead("chatbot");
@@ -67,6 +69,7 @@ export default function ChatBot() {
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const startedRef = useRef(false);
 	const sendingRef = useRef(false);
+	const turnstile = useRef<TurnstileHandle>(null);
 	const timerRef = useRef<number | null>(null);
 	// Bumped on restart so a line still "being typed" never lands in the new chat.
 	const genRef = useRef(0);
@@ -167,7 +170,8 @@ export default function ChatBot() {
 		sendingRef.current = true;
 		setTyping(true);
 		const lead = getLead();
-		const ok = await submitLead(lead);
+		const ok = await submitLead(lead, turnstile.current?.token() ?? "");
+		turnstile.current?.reset(); // el token es de un solo uso
 		setTyping(false);
 		sendingRef.current = false;
 		setFailed(!ok);
@@ -292,6 +296,8 @@ export default function ChatBot() {
 							)}
 						</div>
 					)}
+
+					<Turnstile action="chatbot" ref={turnstile} className="flex justify-center bg-white" />
 
 					{/* input */}
 					<form

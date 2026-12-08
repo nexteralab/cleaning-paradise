@@ -11,4 +11,7 @@ interface CloudflareEnv {
 	// Solo para POST /api/setup (alta del primer admin). Secret del Worker.
 	ADMIN_TOKEN?: string;
 	LEAD_NOTIFY_TO?: string;
+	// Turnstile: secret del Worker + hostnames del sitio aceptados (coma), ver src/server/contact.ts.
+	TURNSTILE_SECRET?: string;
+	TURNSTILE_HOSTNAMES?: string;
 }
