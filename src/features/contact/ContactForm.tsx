@@ -107,20 +107,20 @@ export default function ContactForm() {
 					<SectionHeading number={1}>Your contact info</SectionHeading>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 						<div>
-							<label className={labelClass}>First name *</label>
-							<input name="firstName" required autoComplete="given-name" placeholder="Jane" className={inputClass} />
+							<label htmlFor="cf-firstName" className={labelClass}>First name *</label>
+							<input id="cf-firstName" name="firstName" required autoComplete="given-name" placeholder="Jane" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>Last name *</label>
-							<input name="lastName" required autoComplete="family-name" placeholder="Doe" className={inputClass} />
+							<label htmlFor="cf-lastName" className={labelClass}>Last name *</label>
+							<input id="cf-lastName" name="lastName" required autoComplete="family-name" placeholder="Doe" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>Email *</label>
-							<input name="email" type="email" required autoComplete="email" placeholder="jane@email.com" className={inputClass} />
+							<label htmlFor="cf-email" className={labelClass}>Email *</label>
+							<input id="cf-email" name="email" type="email" required autoComplete="email" placeholder="jane@email.com" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>Phone *</label>
-							<input name="phone" type="tel" required autoComplete="tel" placeholder="(425) 000-0000" className={inputClass} />
+							<label htmlFor="cf-phone" className={labelClass}>Phone *</label>
+							<input id="cf-phone" name="phone" type="tel" required autoComplete="tel" placeholder="(425) 000-0000" className={inputClass} />
 						</div>
 					</div>
 				</div>
@@ -130,16 +130,16 @@ export default function ContactForm() {
 					<SectionHeading number={2}>Property address</SectionHeading>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr]">
 						<div>
-							<label className={labelClass}>Street address</label>
-							<input name="street" autoComplete="address-line1" placeholder="123 Main St" className={inputClass} />
+							<label htmlFor="cf-street" className={labelClass}>Street address</label>
+							<input id="cf-street" name="street" autoComplete="address-line1" placeholder="123 Main St" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>Unit / Apt</label>
-							<input name="unit" autoComplete="address-line2" placeholder="Apt 4B" className={inputClass} />
+							<label htmlFor="cf-unit" className={labelClass}>Unit / Apt</label>
+							<input id="cf-unit" name="unit" autoComplete="address-line2" placeholder="Apt 4B" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>City</label>
-							<select name="city" defaultValue="" className={`${inputClass} cursor-pointer appearance-none`}>
+							<label htmlFor="cf-city" className={labelClass}>City</label>
+							<select id="cf-city" name="city" defaultValue="" className={`${inputClass} cursor-pointer appearance-none`}>
 								<option value="">Select city</option>
 								<option>Seattle</option>
 								<option>Bellevue</option>
@@ -153,8 +153,8 @@ export default function ContactForm() {
 							</select>
 						</div>
 						<div>
-							<label className={labelClass}>ZIP code</label>
-							<input name="zip" inputMode="numeric" autoComplete="postal-code" placeholder="98101" className={inputClass} />
+							<label htmlFor="cf-zip" className={labelClass}>ZIP code</label>
+							<input id="cf-zip" name="zip" inputMode="numeric" autoComplete="postal-code" placeholder="98101" className={inputClass} />
 						</div>
 					</div>
 				</div>
@@ -190,12 +190,12 @@ export default function ContactForm() {
 					<SectionHeading number={4}>When works for you?</SectionHeading>
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 						<div>
-							<label className={labelClass}>Preferred date</label>
-							<input name="date" type="date" className={inputClass} />
+							<label htmlFor="cf-date" className={labelClass}>Preferred date</label>
+							<input id="cf-date" name="date" type="date" className={inputClass} />
 						</div>
 						<div>
-							<label className={labelClass}>Time of day</label>
-							<select name="time" className={`${inputClass} cursor-pointer appearance-none`}>
+							<label htmlFor="cf-time" className={labelClass}>Time of day</label>
+							<select id="cf-time" name="time" className={`${inputClass} cursor-pointer appearance-none`}>
 								<option>Flexible</option>
 								<option>Morning</option>
 								<option>Afternoon</option>
@@ -203,8 +203,8 @@ export default function ContactForm() {
 							</select>
 						</div>
 						<div>
-							<label className={labelClass}>How often</label>
-							<select name="frequency" className={`${inputClass} cursor-pointer appearance-none`}>
+							<label htmlFor="cf-frequency" className={labelClass}>How often</label>
+							<select id="cf-frequency" name="frequency" className={`${inputClass} cursor-pointer appearance-none`}>
 								<option>One-time</option>
 								<option>Weekly</option>
 								<option>Biweekly</option>

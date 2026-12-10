@@ -154,7 +154,7 @@ export function BookingForm({ className = "", p }: { className?: string; p: Pick
 				</div>
 
 				{/* service select */}
-				<select name="service" defaultValue="" className={`${inputClasses} cursor-pointer appearance-none`}>
+				<select name="service" aria-label="Service" defaultValue="" className={`${inputClasses} cursor-pointer appearance-none`}>
 					<option value="">Which service?</option>
 					<option>Standard Cleaning</option>
 					<option>Deep Cleaning</option>

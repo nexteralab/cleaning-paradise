@@ -30,7 +30,7 @@ export default function ReviewsTrack({ reviews: own }: { reviews?: Review[] }) {
 					{[...reviews, ...reviews].map((r, i) => (
 						<div
 							key={i}
-							aria-hidden={i >= reviews.length}
+							inert={i >= reviews.length}
 							className="w-[min(700px,88vw)] shrink-0 pr-[22px]"
 						>
 							<ReviewCard review={r} />

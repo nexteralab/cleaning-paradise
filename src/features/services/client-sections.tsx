@@ -202,6 +202,7 @@ export function QuoteForm({ defaultService }: { defaultService: string }) {
 				<input name="email" type="email" required autoComplete="email" placeholder="Email address" className={inputClass} />
 				<select
 					name="service"
+					aria-label="Service"
 					defaultValue={defaultService}
 					className={`${inputClass} cursor-pointer appearance-none`}
 				>
