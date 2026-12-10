@@ -10,7 +10,7 @@ import { env } from "@/lib/env";
 import { leadRecipients } from "@/lib/email";
 import { sendEmail } from "@/lib/email/send";
 import { sitePages } from "@/lib/site-pages";
-import { clearContentCache } from "./content";
+import { bumpHtmlCacheVersion, clearContentCache } from "./content";
 import { db, schema } from "./db";
 import { body, need, type AdminVars } from "./http";
 
@@ -34,6 +34,12 @@ const audit = (entity: Entity, entityId: string | number, action: "create" | "up
 const stamp = (actor: string) => ({ updatedAt: new Date().toISOString(), updatedBy: actor });
 
 export const adminContent = new Hono<AdminVars>();
+
+// Cualquier escritura que salió bien invalida el HTML cacheado del sitio (src/server.ts).
+adminContent.use(async (c, next) => {
+	await next();
+	if (c.req.method !== "GET" && c.res.ok) await bumpHtmlCacheVersion().catch((e) => console.error("html cache bump", e));
+});
 
 // ---------- Pages & SEO ----------
 // Todas las URLs del registro (src/lib/site-pages.ts) con lo editado encima. Una página

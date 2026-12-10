@@ -122,3 +122,30 @@ export function clearContentCache() {
 	site = undefined;
 	redirectMap = undefined;
 }
+
+// ---------- Versión del caché de HTML (src/server.ts) ----------
+// El HTML público se guarda en el caché del edge con la versión en la clave. Cualquier
+// escritura del CMS la sube → todas las páginas se vuelven a renderizar, en todos los
+// data centers. ponytail: memo de 30 s por isolate = un cambio tarda hasta 30 s en verse.
+const HTML_VERSION_KEY = "html_cache_version";
+let htmlVersion: { at: number; data: Promise<string> } | undefined;
+
+export function htmlCacheVersion(): Promise<string> {
+	if (!htmlVersion || Date.now() - htmlVersion.at > 30_000) {
+		const data = db()
+			.query.settings.findFirst({ where: eq(schema.settings.key, HTML_VERSION_KEY) })
+			.then((r) => String(r?.value ?? 0));
+		htmlVersion = { at: Date.now(), data };
+		data.catch(() => (htmlVersion = undefined));
+	}
+	return htmlVersion.data;
+}
+
+export async function bumpHtmlCacheVersion() {
+	const value = Date.now();
+	await db()
+		.insert(schema.settings)
+		.values({ key: HTML_VERSION_KEY, value })
+		.onConflictDoUpdate({ target: schema.settings.key, set: { value } });
+	htmlVersion = undefined;
+}
