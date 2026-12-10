@@ -17,12 +17,14 @@ export const siteScripts = (business: Business) => [
 			// Un listener para todos los tel: (navbar, footer, CMS…). Mide intención, no llamadas completadas.
 			`document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(a)gtag('event','phone_click',{link_url:a.href})});`,
 	},
-	// Google Tag Manager (snippet oficial). Comparte dataLayer con el gtag de GA4.
+	// GTM (snippet oficial, comparte dataLayer con GA4) + Overtracking. Se inyectan tras el
+	// `load` para que no compitan con el hero y la hidratación (TBT/LCP en móvil).
+	// ponytail: una visita que se va antes del load no llega a GTM; GA4 (arriba) sí la cuenta.
 	{
-		children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NQ4PHPBP');`,
-	},
-	{
-		children: `!function(w,d,s,u){var t=d.createElement(s);t.async=1;t.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(t,f);}(window,document,'script','https://cdn.overtracking.com/t/t4aa8d646ec84c656/');`,
+		children: `addEventListener('load',function(){setTimeout(function(){` +
+			`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NQ4PHPBP');` +
+			`!function(w,d,s,u){var t=d.createElement(s);t.async=1;t.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(t,f);}(window,document,'script','https://cdn.overtracking.com/t/t4aa8d646ec84c656/');` +
+			`},0)});`,
 	},
 	{
 		type: "application/ld+json",

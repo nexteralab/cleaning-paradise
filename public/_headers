@@ -2,3 +2,11 @@
 # Vite pone hash en todo lo de /assets/, se puede cachear para siempre.
 /assets/*
   Cache-Control: public,max-age=31536000,immutable
+
+# Imágenes/video/música sin hash: 1 semana (si se reemplaza un archivo, tarda hasta 7 días en verse).
+/img/*
+  Cache-Control: public,max-age=604800
+/video/*
+  Cache-Control: public,max-age=604800
+/music/*
+  Cache-Control: public,max-age=604800
