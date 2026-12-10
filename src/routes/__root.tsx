@@ -1,6 +1,11 @@
 import { HeadContent, Link, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import appCss from "@/styles.css?url";
+// Fuentes del hero (H1 en Lora, texto y form en Poppins 400/600). Precargadas para que
+// lleguen antes del primer pintado: si llegan tarde, el swap mueve el hero (CLS).
+import loraUrl from "@fontsource-variable/lora/files/lora-latin-wght-normal.woff2?url";
+import poppins400Url from "@fontsource/poppins/files/poppins-latin-400-normal.woff2?url";
+import poppins600Url from "@fontsource/poppins/files/poppins-latin-600-normal.woff2?url";
 import { SITE as SITE_URL } from "@/lib/schema";
 import { notFoundHead, seo } from "@/lib/seo";
 import { SiteShell } from "@/features/site/SiteShell";
@@ -33,6 +38,7 @@ export const Route = createRootRoute({
 				{ name: "twitter:image", content: OG_IMAGE },
 			],
 			links: [
+				...[loraUrl, poppins400Url, poppins600Url].map((href) => ({ rel: "preload", href, as: "font", type: "font/woff2", crossOrigin: "anonymous" as const })),
 				{ rel: "stylesheet", href: appCss },
 				{ rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
 				{ rel: "icon", href: "/favicon.png", type: "image/png", sizes: "64x64" },
